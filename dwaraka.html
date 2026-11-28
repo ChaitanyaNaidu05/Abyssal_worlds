@@ -16,15 +16,11 @@
 }}
 </script>
 <style>
-/* ============================================================
-   SWARNA-DWARAKA · design system
-   abyss ink / sunken gold / bioluminescent aqua / coral / kelp
-============================================================ */
 :root{
   --ink:#03161b; --ink2:#06222a; --deep:#0a3138; --sea:#1b6f8a;
   --gold:#e8c476; --gold-hot:#ffe9b8; --gold-dim:rgba(232,196,118,.42); --gold-line:rgba(232,196,118,.16);
   --aqua:#6ff2e0; --aqua-dim:#3fa9a2; --coral:#ff6a5e; --lotus:#c86bd9; --kelp:#4fae7c;
-  --paper:#f2ead6; --muted:#8fb0ac; --glass:rgba(5,26,31,.78);
+  --paper:#f2ead6; --muted:#8fb0ac;
   --serif:"Cinzel",Palatino,Georgia,serif;
   --sans:"Sora","Segoe UI",system-ui,sans-serif;
   --mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
@@ -44,12 +40,10 @@ body.diving.steer #scene{cursor:none}
 ::-webkit-scrollbar-thumb{background:var(--sb-thumb);border:2px solid var(--sb-track);border-radius:6px}
 ::-webkit-scrollbar-thumb:hover{background:var(--sb-hover)}
 *{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) var(--sb-track)}
-
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 40%,transparent 46%,rgba(1,9,12,.5) 100%)}
 #grain{position:fixed;inset:-40%;pointer-events:none;z-index:3;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/></svg>");animation:grain 1.1s steps(3) infinite}
 @keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-2%,1%)}66%{transform:translate(1%,-2%)}100%{transform:translate(0,0)}}
 @media (prefers-reduced-motion:reduce){#grain{animation:none}}
-/* cursor-steer reticle */
 #steerCursor{position:fixed;z-index:9;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;opacity:0;transition:opacity .25s;mix-blend-mode:screen}
 body.diving.steer #steerCursor{opacity:.85}
 #steerCursor::before{content:"";position:absolute;inset:0;border:1px solid rgba(232,196,118,.75);border-radius:50%;box-shadow:0 0 12px rgba(232,196,118,.45),inset 0 0 8px rgba(111,242,224,.25)}
@@ -60,8 +54,6 @@ body.diving.steer #steerCursor{opacity:.85}
 #edgeGlowL{left:0;background:linear-gradient(90deg,rgba(232,196,118,.22),transparent)}
 #edgeGlowR{right:0;background:linear-gradient(270deg,rgba(232,196,118,.22),transparent)}
 body.turn-l #edgeGlowL{opacity:1}body.turn-r #edgeGlowR{opacity:1}
-
-/* boot */
 #boot{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#0b333c 0%,#04161b 48%,#010a0d 100%);transition:opacity .7s ease,visibility .7s}
 .boot-inner{width:min(520px,84vw);text-align:center}
 .boot-sigil{font-family:var(--serif);font-size:44px;color:var(--gold);text-shadow:0 0 34px rgba(232,196,118,.55);margin-bottom:16px;animation:breathe 3s ease-in-out infinite}
@@ -72,8 +64,6 @@ body.turn-l #edgeGlowL{opacity:1}body.turn-r #edgeGlowR{opacity:1}
 #bootBar{position:absolute;inset:0 auto 0 0;width:0%;background:linear-gradient(90deg,var(--aqua),var(--gold-hot));box-shadow:0 0 16px rgba(232,196,118,.6);transition:width .35s ease}
 .boot-row{display:flex;justify-content:space-between;gap:16px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
 #bootPct{color:var(--gold)}
-
-/* screens */
 .screen{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:clamp(12px,3.5vw,44px);transition:opacity .5s ease,visibility .5s;background:radial-gradient(ellipse at 50% 46%,rgba(2,14,17,.42) 0%,rgba(2,11,14,.66) 100%)}
 .menu-card{position:relative;width:min(1040px,96vw);max-height:94vh;overflow:auto;border:1px solid var(--gold-line);background:linear-gradient(155deg,rgba(7,32,38,.84),rgba(3,17,21,.7));box-shadow:0 30px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);padding:clamp(22px,4vw,50px) clamp(20px,4.5vw,58px);backdrop-filter:blur(14px)}
 .menu-card::before,.menu-card::after{content:"";position:absolute;width:52px;height:52px;border-color:var(--gold);border-style:solid;opacity:.5;pointer-events:none}
@@ -112,8 +102,6 @@ body.turn-l #edgeGlowL{opacity:1}body.turn-r #edgeGlowR{opacity:1}
 .menu-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:28px;padding-top:16px;border-top:1px solid rgba(232,196,118,.12);font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:#63827f}
 .menu-foot b{color:#a9c2bf;font-weight:500}
 .disclaimer{width:100%;font-size:8.5px;color:#4f6f6c;letter-spacing:.08em;line-height:1.6}
-
-/* HUD */
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none;transition:opacity .4s ease}
 body.zen #hud{opacity:0}
 body.zen #hud *{pointer-events:none!important}
@@ -173,7 +161,6 @@ body.diving.locked #crosshair{opacity:.85}
 #toast .t-eyebrow{font-family:var(--mono);font-size:8px;letter-spacing:.34em;color:var(--aqua);text-transform:uppercase}
 #toast .t-main{font-family:var(--serif);font-size:clamp(19px,2.4vw,29px);letter-spacing:.16em;color:var(--gold-hot);margin-top:6px;text-shadow:0 3px 22px rgba(0,0,0,.8)}
 #toast .t-line{width:64px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:11px auto 0}
-/* codex */
 #lore{position:absolute;left:clamp(14px,2.4vw,30px);top:42%;transform:translateY(-50%) translateX(-14px);width:min(392px,37vw);max-height:52vh;display:flex;flex-direction:column;border:1px solid rgba(232,196,118,.22);background:linear-gradient(155deg,rgba(6,30,35,.9),rgba(2,15,18,.84));backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .45s,transform .45s,visibility .45s;pointer-events:auto}
 #lore.open{opacity:1;visibility:visible;transform:translateY(-50%) translateX(0)}
 .lore-tabs{display:flex;border-bottom:1px solid rgba(232,196,118,.16);flex:none}
@@ -205,7 +192,6 @@ body.diving.locked #crosshair{opacity:.85}
 .ev-chip.textual{color:var(--lotus)}
 .ev-src{font-family:var(--mono);font-size:7.5px;letter-spacing:.08em;color:#63827f;margin-top:6px}
 .ev-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(232,196,118,.12)}
-/* depth + radar */
 #depthGauge{position:absolute;left:clamp(190px,20vw,226px);bottom:clamp(18px,3vh,30px);height:150px;width:70px;pointer-events:none}
 .dg-label{font-family:var(--mono);font-size:7px;letter-spacing:.3em;color:#6d918e;text-transform:uppercase;margin-bottom:6px}
 .dg-track{position:relative;width:1px;height:112px;background:linear-gradient(180deg,var(--aqua-dim),var(--gold-dim));margin-left:5px}
@@ -221,7 +207,6 @@ body.diving.locked #crosshair{opacity:.85}
 .radar-head{display:flex;justify-content:space-between;font-family:var(--mono);font-size:7px;letter-spacing:.26em;color:#719693;text-transform:uppercase;margin-bottom:5px;padding:0 2px}
 .radar-head b{color:var(--aqua);font-weight:500}
 #radarDistrict{font-family:var(--serif);font-size:10px;letter-spacing:.2em;color:var(--gold);text-align:center;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* docks */
 .bottom-dock{position:absolute;left:50%;bottom:clamp(12px,2.2vh,22px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;width:min(760px,92vw)}
 @media (min-width:901px){.bottom-dock{left:calc(50% - 128px)}}
 .room-dock{display:none;align-items:center;gap:6px;max-width:100%;pointer-events:auto}
@@ -244,7 +229,6 @@ body.diving .room-dock{display:flex}
 .wp.active .num{color:var(--gold)}
 .swim-hint{font-family:var(--mono);font-size:7.5px;letter-spacing:.16em;color:#6e8f8c;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 4px #001013}
 .swim-hint b{color:#b8cdca;font-weight:500}
-/* console */
 #consolePanel{position:absolute;right:clamp(12px,1.6vw,22px);top:86px;bottom:96px;width:252px;display:flex;flex-direction:column;border:1px solid rgba(232,196,118,.2);background:linear-gradient(165deg,rgba(6,29,34,.88),rgba(3,16,20,.82));backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.5);pointer-events:auto;transition:transform .4s ease,opacity .4s}
 .console-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(232,196,118,.14)}
 .console-head .ch-title{font-family:var(--serif);font-size:11px;letter-spacing:.3em;color:var(--gold);display:flex;align-items:center;gap:8px}
@@ -294,7 +278,6 @@ body.zen #zenRestore{display:flex}
 .error-card h2{font-family:var(--serif);font-weight:600;letter-spacing:.2em;color:var(--coral);margin:0 0 12px;font-size:20px}
 .error-card p{color:#a8bfbb;line-height:1.75;font-size:12.5px;font-weight:300}
 .error-card .btn-ghost{margin-top:14px}
-/* touch */
 #touchUI{display:none;position:fixed;inset:0;z-index:15;pointer-events:none}
 body.diving.touch #touchUI{display:block}
 .stick-zone{position:absolute;left:18px;bottom:96px;width:118px;height:118px;pointer-events:auto;touch-action:none}
@@ -365,13 +348,13 @@ body.diving.touch #touchUI{display:block}
     <div class="menu-main">
       <div>
         <h1 class="menu-title">SWARNA-<br>DWARAKA<span>THE ABYSSAL KINGDOM</span></h1>
-        <p class="menu-desc">Krishna's golden city, taken by the sea, lies intact in green light. Move the cursor and the view follows; swim with <em>WASD</em> through the seventy-two-pillared Sabha, into the <em>Antahpura</em> palace rooms — king's chamber, treasury vault, bath hall, granary, kitchen, scribe hall — around the temple's <em>pradakshina</em> path and into the sanctum, past the harbour's <em>deepa-stambha</em> lamp column and the customs house. Every doorway is open. Lift the roofs with <em>X</em> to read the city plan, or press <em>T</em> for a guided room tour.</p>
+        <p class="menu-desc">Krishna's golden city, taken by the sea, lies intact in green light. Move the cursor and the view follows; swim with <em>WASD</em> through the seventy-two-pillared Sabha, into the <em>Antahpura</em> palace rooms, around the temple's <em>pradakshina</em> path and into the sanctum, past the harbour's <em>deepa-stambha</em> lamp column. Look up: mantas turn through the Snell's window, jellyfish pulse, kelp fronds drift against the ceiling. Every stone is seated in the seabed; every basin glows from its floor, not from a false water plane.</p>
         <div class="menu-actions">
           <button class="btn-gold" id="btnDive">Begin the Descent <span class="arr">&rarr;</span></button>
           <button class="btn-ghost" id="btnSurvey">Survey in Orbit</button>
           <button class="btn-ghost" id="btnDossier">Survey dossier</button>
         </div>
-        <p class="menu-note"><b>Headphones recommended.</b> Cursor-steer navigation, cutaway roofs, room tours, live caustics and a generated ocean soundscape. The <b>Survey dossier</b> tab separates what marine archaeology has actually recorded off Dwarka from what this scene imagines.</p>
+        <p class="menu-note"><b>Headphones recommended.</b> Cursor-steer navigation, cutaway roofs, room tours, live caustics, depth absorption and a generated ocean soundscape. The <b>Survey dossier</b> separates recorded marine archaeology from this scene's imagination.</p>
       </div>
       <div class="menu-side">
         <div class="side-label">Diver controls <span>MOUSE + KEYS + TOUCH</span></div>
@@ -399,7 +382,7 @@ body.diving.touch #touchUI{display:block}
     <div class="menu-foot">
       <span id="startInfo">Initialising renderer</span>
       <span><b>6</b> districts &middot; <b>35</b> rooms &middot; <b>1</b> lost capital</span>
-      <span class="disclaimer">Interpretive reconstruction. Surveyed remains off modern Dwarka lie roughly 3–12 m below chart datum; this scene places the city at 38–56 m for narrative drama. No lighthouse is attested — the harbour beacon is a Gujarati deepa-stambha lamp column. See the Survey dossier for sources and evidence status.</span>
+      <span class="disclaimer">Interpretive reconstruction. Surveyed remains off modern Dwarka lie roughly 3–12 m below chart datum; this scene places the city at 38–56 m for narrative drama. No lighthouse is attested — the harbour beacon is a Gujarati deepa-stambha lamp column.</span>
     </div>
   </div>
 </div>
@@ -555,9 +538,9 @@ document.getElementById('btnReload').addEventListener('click',function(){locatio
 
 <script type="module">
 /* ================================================================
-   SWARNA-DWARAKA · THE ABYSSAL KINGDOM
-   cursor-steer navigation · enterable palace rooms · cutaway roofs
-   room tours · evidence dossier · adaptive hardware scaling
+   SWARNA-DWARAKA · THE ABYSSAL KINGDOM  (final polish build)
+   grounded geometry · living upper water column · true basin glow
+   micro-archaeology · rounded collision · adaptive hardware scaling
 ================================================================ */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -589,26 +572,29 @@ const nextFrame=()=>new Promise(r=>setTimeout(r,16));
 const col=h=>new THREE.Color(h);
 
 const C={
-  gold:col(0xd9b268), goldTrim:col(0xe4bf75), bronze:col(0x9b783c),
+  gold:col(0xd9b268), goldTrim:col(0xe4bf75), bronze:col(0x9b783c), brass:col(0xb08d4a),
   sand:col(0xb3925b), sandLight:col(0xc7a66d), sandDark:col(0x8a6f47),
   basalt:col(0x39424a), basaltDark:col(0x272e34), granite:col(0x6b706b),
   marble:col(0xd6cfbc), marbleWarm:col(0xc5b89d), stucco:col(0xcabf9f),
   teak:col(0x5a3d26), woodDark:col(0x3a281c), brick:col(0x9a5b42),
   iron:col(0x2c3234), copper:col(0x8f6239), silt:col(0x7d735b), pav:col(0x8d8268),
-  coral:col(0xd46a7c), coralViolet:col(0x9a6fd9), kelp:col(0x2e6d48), kelpLight:col(0x4f8d55),
+  coral:col(0xd46a7c), coralViolet:col(0x9a6fd9), sponge:col(0xc9a24a),
+  kelp:col(0x2e6d48), kelpLight:col(0x4f8d55),
   lotus:col(0x75e3d1), lamp:col(0xffd493), white:col(0xe9e3d3), crimson:col(0x8a3430),
-  aquaDeep:col(0x2a8d86), pool:col(0x2fa89a), muralA:col(0x9c4a3c), muralB:col(0x2f6f7a), muralC:col(0xc9a24a)
+  aquaDeep:col(0x2a8d86), tile:col(0x3fd9c4),
+  muralA:col(0x9c4a3c), muralB:col(0x2f6f7a), muralC:col(0xc9a24a)
 };
 
 const WATER_Y=4;
+const EMBED=0.42;               // universal seating depth into stone / seabed
 const QUALITY={
   low:{name:'LOW',dpr:1,shadow:1024,life:.5,kelp:.55,fxaa:false},
   medium:{name:'MEDIUM',dpr:1.35,shadow:1536,life:.78,kelp:.8,fxaa:true},
   high:{name:'HIGH',dpr:1.75,shadow:2048,life:1,kelp:1,fxaa:true}
 };
-const DEFAULTS={sun:2.2,azimuth:215,rays:.8,bloom:.5,clarity:.55,caustics:1,current:.25,particles:1,fishSpeed:1,fov:62,steer:.85,glide:1};
+const DEFAULTS={sun:2.2,azimuth:215,rays:.85,bloom:.5,clarity:.55,caustics:1,current:.25,particles:1,fishSpeed:1,upperLife:1,steer:.85,glide:1,fov:62};
 
-const U_TIME={value:0}, U_CAUS={value:1}, U_CUR={value:.25}, U_RAYS={value:.8};
+const U_TIME={value:0}, U_CAUS={value:1}, U_CUR={value:.25}, U_RAYS={value:.85};
 const U_FOGD={value:.01}, U_FOGC={value:col(0x0d3a40)};
 const U_SUNDIR={value:new THREE.Vector3(-.3,.8,-.43).normalize()}, U_SUNINT={value:2.2};
 const U_PX={value:1};
@@ -619,42 +605,42 @@ const DISTRICTS=[
   center:[0,-150],floor:-34,spawn:{pos:[-6,-27,-112],look:[0,-26,-152]},beacon:[0,-12,-150],
   era:'Sabha, Antahpura & Terrace',depth:'38 m',stats:['72 pillars','8 palace rooms','18 m dhwaja','53×41 m Sabha'],
   quote:'“Kusasthali Court — where the sea-kings sat above the tide.”',
-  body:'The royal quarter crowns the highest plateau. A seventy-two-pillared Sabha rises from a moulded basalt jagati; east of it the walled Antahpura palace opens into a courtyard ringed by the king\'s chamber, queen\'s chamber, treasury vault and armoury. A bath hall with a stepped tank, a granary, kitchen and scribe hall complete the court. Every doorway is open — swim in.',
+  body:'The royal quarter crowns the highest plateau. A seventy-two-pillared Sabha rises from a moulded basalt jagati; east of it the walled Antahpura palace opens into a courtyard ringed by the king\'s chamber, queen\'s chamber, treasury vault and armoury. A bath hall with a glowing stepped tank, a granary, kitchen and scribe hall complete the court. Fallen lintels and weathered reliefs lie seated in the silt.',
   history:'Dwarka is named in the Mahabharata and Harivamsa as the planned Yadava capital. No palace plan has been excavated offshore; the Sabha and Antahpura are interpretive, modelled on Maru-Gurjara hall and west-Indian haveli grammar.'},
  {id:'temple',roman:'II',short:'Temple',name:'The Mahamandira',tag:'District II · Sacred Precinct',color:'#ffe0a0',
   center:[155,-105],floor:-40,spawn:{pos:[155,-30,-48],look:[155,-20,-105]},beacon:[155,-3,-105],
   era:'Sanctum, Pradakshina & Gopura',depth:'44 m',stats:['20 tiers','36 m shikhara','hollow sanctum','jali screens'],
   quote:'“Twenty tiers — one for each yojana reclaimed from the sea.”',
-  body:'The Mahamandira lifts a twenty-tier shikhara until its kalasha almost touches the light. The sanctum is hollow: pass the gold threshold into the garbhagriha, or swim the pradakshina circuit between the jali screens and the outer prakara wall. A nandi mandapa, kirti-torana, seven-storey gopura and lotus kunda frame the approach.',
-  history:'Rekha-shikhara, amalaka and kalasha follow Nagara grammar; the modern Dwarkadhish temple — five storeys, 72 pillars, spire ≈78 m, largely 15th–17th c. masonry — informs the scale. Marine surveys off Dwarka report dressed blocks and anchors, not a temple plan.'},
+  body:'The Mahamandira lifts a twenty-tier shikhara until its kalasha almost touches the light. The sanctum is hollow: pass the gold threshold into the garbhagriha, or swim the pradakshina circuit between jali screens and the prakara wall. Brass diyas line the path; sponge and coral crust the jagati corners.',
+  history:'Rekha-shikhara, amalaka and kalasha follow Nagara grammar; the modern Dwarkadhish temple — five storeys, 72 pillars, spire ≈78 m, largely 15th–17th c. masonry — informs the scale.'},
  {id:'harbor',roman:'III',short:'Harbour',name:'The Outer Harbour',tag:'District III · Maritime Gate',color:'#a9f2ec',
   center:[0,230],floor:-50,spawn:{pos:[26,-38,286],look:[0,-36,218]},beacon:[0,-26,262],
-  era:'Quays, Deepa-Stambha & Customs',depth:'54 m',stats:['lamp column','stone anchors','customs house','3 warehouse bays'],
+  era:'Quays, Deepa-Stambha & Customs',depth:'54 m',stats:['lamp column','stone anchors','customs house','cargo crates'],
   quote:'“The deepa-stambha — a column of lamps, not a lighthouse.”',
-  body:'The southern sea-gate opens onto the fortified harbour: basalt jetties, mooring bollards, three-holed stone anchors and a chained torana with its doors half-open. No lighthouse is attested at Dwarka, so the beacon here is a Gujarati deepa-stambha — a tiered lamp column. A customs house and warehouse row line the west quay; a tilted galley sleeps among spilled amphorae.',
-  history:'Triangular composite-stone anchors and jetty blocks were documented offshore in S. R. Rao\'s marine excavations (1983–1990). The lamp column, customs house, warehouses and galley are interpretive additions.'},
+  body:'The southern sea-gate opens onto the fortified harbour: basalt jetties, mooring bollards with sagging ropes and chains, three-holed stone anchors and a chained torana. The beacon is a tiered deepa-stambha. Customs house and warehouse row line the quays among sunken cargo crates; a tilted galley sleeps in the silt.',
+  history:'Triangular composite-stone anchors and jetty blocks were documented offshore in S. R. Rao\'s marine excavations (1983–1990). The lamp column, customs house, warehouses and galley are interpretive.'},
  {id:'ghats',roman:'IV',short:'Ghats',name:'The Gomati Ghats',tag:'District IV · Sacred Water',color:'#7ff0e6',
   center:[-175,15],floor:-36,spawn:{pos:[-114,-27,15],look:[-182,-38,-2]},beacon:[-195,-29,-5],
-  era:'Stepwell, Shrines & Bridge',depth:'40 m',stats:['5-level kunda','16 lotus lamps','3-arch bridge','naga stones'],
-  quote:'“Kunda of the lotuses: eighteen metres down, the water still glows.”',
-  body:'The western bank descends in long basalt flights to the Gomati channel. Four shrines stand at the corners of a deep stepped kunda lit by bioluminescent lotuses — dive into the basin. Naga stones guard the water; a three-arched bridge crosses toward the guild quarter.',
-  history:'Gujarat\'s stepped tanks — Modhera\'s Surya Kund, Rani ki Vav — model the kunda. River worship at the Gomati is attested in Puranic tradition; the shrines and naga stones here are speculative.'},
+  era:'Stepwell, Shrines & Bridge',depth:'40 m',stats:['5-level kunda','glowing basin floor','3-arch bridge','naga stones'],
+  quote:'“Kunda of the lotuses: the floor itself is lit, not the water.”',
+  body:'The western bank descends a true carved flight of basalt steps to the Gomati channel. Four shrines ring a deep stepped kunda whose basin floor is paved with bioluminescent tiles and curtained by rising bubbles. The channel bed glows in patches toward the harbour; a three-arched bridge crosses to the guild quarter.',
+  history:'Gujarat\'s stepped tanks — Modhera\'s Surya Kund, Rani ki Vav — model the kunda. River worship at the Gomati is attested in Puranic tradition; the shrines and naga stones are speculative.'},
  {id:'guilds',roman:'V',short:'Guilds',name:'The Guild Quarter',tag:'District V · Merchant City',color:'#e7bd7c',
   center:[-35,45],floor:-42,spawn:{pos:[-35,-33,-2],look:[-35,-38,48]},beacon:[-35,-29,45],
   era:'Bazaar, Counting Rooms & Well',depth:'46 m',stats:['2 guild halls','ledger room','arcaded bazaar','market well'],
   quote:'“Bazaar of the Seven Guilds — pearls, spice and star-charts.”',
-  body:'An arcaded bazaar with awnings still strung, pearl and spice guild halls with counters, scales and coin chests inside, a ledger room of desks and star charts, courtyard havelis and an octagonal market well under a stone canopy. Lanes four metres wide run between two-storey houses.',
-  history:'Shreni merchant guilds organised early-historic Indian ocean trade; Levantine amphorae along the Gujarat coast tie these ports to the western Indian Ocean. The interiors are interpretive.'},
+  body:'An arcaded bazaar with awnings still strung, pearl and spice guild halls with counters, scales and coin chests inside, a ledger room of desks and star charts, courtyard havelis and an octagonal market well whose floor tiles glow. Crates and rope coils crowd the stalls.',
+  history:'Shreni merchant guilds organised early-historic Indian ocean trade; Levantine amphorae along the Gujarat coast tie these ports to the western Indian Ocean. Interiors are interpretive.'},
  {id:'residential',roman:'VI',short:'Houses',name:'The Residential Quarter',tag:'District VI · Domestic City',color:'#ecc286',
   center:[150,75],floor:-38,spawn:{pos:[150,-27,122],look:[150,-34,68]},beacon:[188,-16,75],
   era:'Havelis, Weaver\'s Room & Ramparts',depth:'42 m',stats:['15 havelis','weaver\'s room','roof terraces','2 watchtowers'],
   quote:'“Courtyard houses of the sea-merchants — light wells in green water.”',
-  body:'Courtyard houses, narrow paved lanes, wells and carved plinths. One house keeps its loom and cot; external stairs reach the roof terraces. At the edge, the rampart and two copper-roofed watchtowers overlook the harbour and the abyssal drop.',
+  body:'Courtyard houses, narrow paved lanes, wells with glowing floors, carved plinths and brass lamps at every door. One house keeps its loom and cot; external stairs reach the roof terraces. The rampart and copper-roofed watchtowers overlook the abyssal drop.',
   history:'The courtyard haveli, jharokha balcony and carved narathara plinth are long-lived west-Indian domestic forms. This quarter is wholly interpretive.'}
 ];
 const districtById=id=>DISTRICTS.find(d=>d.id===id);
 
-/* ---------------- rooms: enterable interiors ---------------- */
+/* ---------------- rooms ---------------- */
 const ROOMS=[
  {id:'sabha',d:'citadel',name:'Sabha Hall',pos:[0,-27,-136],look:[0,-27,-160],note:'72 fluted pillars, architraves and a clerestory roof. Swim between the columns.'},
  {id:'throne',d:'citadel',name:'Throne Dais',pos:[0,-27,-149],look:[0,-26,-158],note:'Marble dais, gold canopy and four posts at the north end of the Sabha.'},
@@ -663,7 +649,7 @@ const ROOMS=[
  {id:'queen',d:'citadel',name:"Queen's Chamber",pos:[58,-31,-135],look:[58,-31,-130],note:'Cot, storage jars, lotus lamp and painted wall panels.'},
  {id:'treasury',d:'citadel',name:'Treasury Vault',pos:[42,-31,-150],look:[38,-31,-150],note:'Iron-banded chests, coin piles and sealed jars behind a bronze door.'},
  {id:'armoury',d:'citadel',name:'Armoury',pos:[74,-31,-150],look:[78,-31,-150],note:'Spear racks, shields and stacked mail.'},
- {id:'bath',d:'citadel',name:'Bath Hall',pos:[58,-31,-104],look:[58,-34,-108],note:'Stepped tank, lotus water and four pillars under a lifted roof.'},
+ {id:'bath',d:'citadel',name:'Bath Hall',pos:[58,-31,-104],look:[58,-34,-108],note:'Stepped tank with a glowing tile floor and bubble curtain.'},
  {id:'granary',d:'citadel',name:'Granary',pos:[-58,-31,-196],look:[-58,-31,-200],note:'Grain bins, sealed jars and a weighing beam.'},
  {id:'kitchen',d:'citadel',name:'Kitchen',pos:[-58,-31,-104],look:[-58,-31,-108],note:'Three hearths, cooking pots and a wood store.'},
  {id:'scribe',d:'citadel',name:'Scribe Hall',pos:[0,-31,-206],look:[0,-31,-210],note:'Desks, ledger stacks and lamp stands.'},
@@ -672,7 +658,7 @@ const ROOMS=[
  {id:'pradakshina',d:'temple',name:'Pradakshina Path',pos:[168,-35,-105],look:[168,-35,-116],note:'Circumambulatory circuit between jali screens and the prakara wall.'},
  {id:'mandapa',d:'temple',name:'Ranga Mandapa',pos:[155,-32,-88],look:[155,-30,-96],note:'Pillared dance hall with a clerestory and corner chhatris.'},
  {id:'nandi',d:'temple',name:'Nandi Mandapa',pos:[155,-33,-80],look:[155,-33,-86],note:'Recumbent bull under a small dome, facing the sanctum.'},
- {id:'tkunda',d:'temple',name:'Temple Kunda',pos:[155,-45,-138],look:[155,-49,-138],note:'Stepped tank beside the north gopura, lit by lotuses.'},
+ {id:'tkunda',d:'temple',name:'Temple Kunda',pos:[155,-45,-138],look:[155,-49,-138],note:'Stepped tank beside the north gopura, floor lit by tiles.'},
  {id:'customs',d:'harbor',name:'Customs House',pos:[34,-43,206],look:[30,-43,206],note:'Shulka-shala: counting desks, scales, sealed bales and a ledger bench.'},
  {id:'warehouse',d:'harbor',name:'Warehouse Row',pos:[-40,-43,206],look:[-40,-43,210],note:'Three storage bays with amphorae, crates and ballast piles.'},
  {id:'stambha',d:'harbor',name:'Deepa-Stambha',pos:[10,-34,262],look:[0,-32,262],note:'Tiered lamp column — the harbour beacon, not a lighthouse.'},
@@ -681,7 +667,7 @@ const ROOMS=[
  {id:'kunda',d:'ghats',name:'Kunda Basin',pos:[-195,-45,-5],look:[-195,-50,-5],note:'Five levels down into the glowing lotus basin.'},
  {id:'shrine',d:'ghats',name:'River Shrine',pos:[-165,-33,26],look:[-165,-33,30],note:'One of four corner shrines with a lamp post and steps.'},
  {id:'bridge',d:'ghats',name:'Bridge Arch',pos:[-120,-40,15],look:[-132,-41,15],note:'Swim under the three-arched Gomati bridge.'},
- {id:'steps',d:'ghats',name:'Ghat Steps',pos:[-150,-33,15],look:[-168,-40,15],note:'Twenty-seven basalt steps descending to the channel.'},
+ {id:'steps',d:'ghats',name:'Ghat Steps',pos:[-152,-38,15],look:[-168,-44,15],note:'The carved basalt flight descending to the channel.'},
  {id:'pearl',d:'guilds',name:'Pearl Guild',pos:[-55,-38,52],look:[-55,-38,58],note:'Counting counter, balance scales, coin chest and pearl trays.'},
  {id:'spice',d:'guilds',name:'Spice Guild',pos:[-15,-38,52],look:[-15,-38,58],note:'Sacks, jars and a weighing beam inside the second hall.'},
  {id:'ledger',d:'guilds',name:'Ledger Room',pos:[-35,-38,76],look:[-35,-38,82],note:'Desks, ledger stacks and a painted star chart.'},
@@ -689,27 +675,26 @@ const ROOMS=[
  {id:'bazaar',d:'guilds',name:'Bazaar Arcade',pos:[-35,-38,20],look:[-35,-38,26],note:'Ten arches, awnings and stalls of coral and cloth.'},
  {id:'weaver',d:'residential',name:"Weaver's Room",pos:[134,-35,56],look:[134,-35,60],note:'Loom, cot, jars and a hearth in a courtyard house.'},
  {id:'terrace',d:'residential',name:'Roof Terrace',pos:[134,-29,56],look:[150,-31,72],note:'Up the external stair to the parapet walk.'},
- {id:'court',d:'residential',name:'Court Well',pos:[150,-35,72],look:[150,-37,72],note:'The central court well and four lamps.'},
+ {id:'court',d:'residential',name:'Court Well',pos:[150,-35,72],look:[150,-37,72],note:'The central court well with a glowing floor.'},
  {id:'rukmini',d:'residential',name:'Rukmini Shrine',pos:[182,-34,50],look:[182,-33,55],note:'Glowing shrine at the rampart edge.'}
 ];
 const roomsOf=d=>ROOMS.filter(r=>r.d===d);
 const roomById=id=>ROOMS.find(r=>r.id===id);
 
-/* ---------------- survey dossier ---------------- */
 const DOSSIER=[
  {claim:'Submerged structures off Dwarka lie roughly 3–12 m below chart datum, from the intertidal zone to a few hundred metres offshore.',status:'attested',src:'ASI / NIO marine surveys off Dwarka & Bet Dwarka, 1983–1990 and 2000s'},
  {claim:'Triangular-prismatic and ring stone anchors, dressed stone blocks, jetty-like alignments and ring wells have been recorded on the seabed.',status:'attested',src:'S. R. Rao, marine excavations off Dwarka; ASI Underwater Archaeology Wing reports'},
- {claim:'The Dwarkadhish (Jagat Mandir) temple at modern Dwarka is five storeys on 72 pillars with a spire of about 78 m; its present masonry is largely 15th–17th century CE.',status:'attested',src:'Temple fabric & ASI conservation records; spire height commonly cited ≈78 m'},
+ {claim:'The Dwarkadhish (Jagat Mandir) temple is five storeys on 72 pillars with a spire of about 78 m; present masonry largely 15th–17th century CE.',status:'attested',src:'Temple fabric & ASI conservation records'},
  {claim:'Bet Dwarka yielded Lustrous Red Ware / Late Harappan material around 1500 BCE, with later early-historic and medieval phases.',status:'attested',src:'Excavations at Bet Dwarka, 1980s onward'},
- {claim:'The 2001 announcement of a 9,500-year-old city in the Gulf of Khambhat remains contested; no in-situ architectural proof has been published.',status:'contested',src:'NIOT side-scan survey 2001; subsequent scholarly critique'},
+ {claim:'The 2001 announcement of a 9,500-year-old city in the Gulf of Khambhat remains contested; no in-situ architectural proof published.',status:'contested',src:'NIOT side-scan survey 2001; subsequent scholarly critique'},
  {claim:'Submergence is plausibly linked to Holocene sea-level rise, shoreline migration, cyclones and local tectonics — not a single dated night.',status:'contested',src:'Coastal geomorphology of the Saurashtra shelf'},
  {claim:'The Mahabharata and Harivamsa describe Dvaraka built by Vishvakarma on land reclaimed from the sea, and later taken by the sea.',status:'textual',src:'Mahabharata, Mausala Parva; Harivamsa'},
- {claim:'No lighthouse is attested at Dvaraka. The harbour beacon here is a Gujarati deepa-stambha — a tiered lamp column — not a Pharos.',status:'interpretive',src:'Deep-stambha tradition in west-Indian temple architecture'},
- {claim:'The palace rooms, sanctum interior, guild counting rooms, customs house, warehouses, galley wreck and lotus kunda are imagined, not excavated plans.',status:'interpretive',src:'Modelled on Maru-Gurjara halls and west-Indian haveli forms'},
- {claim:'This scene places the city at 38–56 m depth for narrative drama; the surveyed remains are far shallower and smaller in extent.',status:'interpretive',src:'Scene scale note — see below'}
+ {claim:'No lighthouse is attested at Dvaraka. The harbour beacon here is a Gujarati deepa-stambha lamp column, not a Pharos.',status:'interpretive',src:'Deep-stambha tradition in west-Indian temple architecture'},
+ {claim:'Palace rooms, sanctum interior, guild counting rooms, customs house, warehouses, galley wreck and glowing basin floors are imagined, not excavated plans.',status:'interpretive',src:'Modelled on Maru-Gurjara halls and west-Indian haveli forms'},
+ {claim:'This scene places the city at 38–56 m for narrative drama; surveyed remains are far shallower and smaller in extent.',status:'interpretive',src:'Scene scale note — see below'}
 ];
 
-/* ---------------- terrain ---------------- */
+/* ---------------- terrain & seating ---------------- */
 const PLATEAU=[
  {x:0,z:-150,rx:92,rz:76,floor:-34},{x:155,z:-105,rx:66,rz:66,floor:-40},
  {x:0,z:225,rx:115,rz:112,floor:-50},{x:-175,z:15,rx:66,rz:58,floor:-36},
@@ -726,6 +711,11 @@ function channelDist(x,z){
   }
   return best;
 }
+/* carved ghat flight so steps are never buried by the plateau */
+function ghatCarve(x,z){
+  if(z>0&&z<30&&x>-172&&x<-148) return -36 - smooth(-170,-150,x)*20;
+  return null;
+}
 function heightAt(x,z){
   let h=-66+fbm2(x*.08+11,z*.08-7)*13-6.5+Math.sin(x*.17)*2.2;
   h-=smooth(390,880,Math.hypot(x*.9,(z-40)*.9))*31;
@@ -740,11 +730,31 @@ function heightAt(x,z){
   if(kd<17)h=Math.min(h,-36-smooth(17,7,kd)*18);
   const tk=Math.max(Math.abs(x-155),Math.abs(z+138));
   if(tk<12)h=Math.min(h,-40-smooth(12,5,tk)*11);
+  const gc=ghatCarve(x,z);
+  if(gc!==null)h=Math.min(h,gc);
   return h;
 }
+/* actual built surface: paving top on plateaus, seabed elsewhere */
+function surfaceAt(x,z){
+  const kd=Math.max(Math.abs(x-KUNDA.x),Math.abs(z-KUNDA.z));
+  if(kd<10)return -49;
+  const tk=Math.max(Math.abs(x-155),Math.abs(z+138));
+  if(tk<6)return -49;
+  const gc=ghatCarve(x,z);
+  if(gc!==null)return gc;
+  const cd=channelDist(x,z);
+  let s=heightAt(x,z);
+  if(cd>16)for(const p of PLATEAU)
+    if(Math.abs(x-p.x)<p.rx*.86&&Math.abs(z-p.z)<p.rz*.86)s=Math.max(s,p.floor);
+  return s;
+}
+const seat=(x,z,e=EMBED)=>surfaceAt(x,z)-e;
 function groundAt(x,z){
   if(Math.hypot(x-KUNDA.x,z-KUNDA.z)<9)return -51.5;
   if(Math.abs(x-155)<6&&Math.abs(z+138)<6)return -49;
+  const gc=ghatCarve(x,z);
+  if(gc!==null)return gc+1.1;
+  if(channelDist(x,z)<11)return heightAt(x,z)+1.4;
   let g=heightAt(x,z)+1.4;
   for(const p of PLATEAU)
     if(Math.abs(x-p.x)<p.rx*.86&&Math.abs(z-p.z)<p.rz*.86)g=Math.max(g,p.floor+1.6);
@@ -752,7 +762,7 @@ function groundAt(x,z){
 }
 
 /* ================================================================
-   BUILDER — groups: stone metal wood fabric coral lamp lotus roof
+   BUILDER
 ================================================================ */
 const F=(x,y,z,ry=0)=>({x,y,z,c:Math.cos(ry),s:Math.sin(ry),ry});
 const P=(f,x,y,z)=>[f.x+x*f.c+z*f.s,f.y+y,f.z-x*f.s+z*f.c];
@@ -819,7 +829,7 @@ class Builder{
     this.cyl(f,'metal',r*.3,r*.3,r*.16,16,x,y+r*.78,z,C.gold);
   }
   column(f,x,z,by,h,r,color,o={}){
-    this.box(f,'stone',r*2.6,.42,r*2.6,x,by,z,color,{s:.85});
+    this.box(f,'stone',r*2.6,.42+EMBED,r*2.6,x,by-EMBED,z,color,{s:.85});
     this.lathe(f,'stone',[[r*1.32,.42],[r*1.5,.62],[r*1.28,.86],[r*1.12,1.02]],12,x,by,z,color,{s:.92});
     const shaftH=h-1.5;
     this.cyl(f,'stone',r*.92,r,shaftH,12,x,by+1.02,z,color,{s:1.04});
@@ -832,7 +842,7 @@ class Builder{
       this.beam(f,'stone',[x+sx*r*1.1,cy+.28,z+sz*r*.4],[x+sx*r*1.85,cy+.62,z+sz*r*1.25],.22,.22,color,{s:.95});
   }
   post(f,x,z,by,h,color,r=.28){
-    this.box(f,'stone',r*3,.22,r*3,x,by,z,color,{s:.85});
+    this.box(f,'stone',r*3,.22+EMBED,r*3,x,by-EMBED,z,color,{s:.85});
     this.cyl(f,'stone',r*.85,r,h-.5,8,x,by+.22,z,color,{ry:Math.PI/8});
     this.box(f,'stone',r*3.4,.24,r*3.4,x,by+h-.28,z,color);
     this.box(f,'metal',r*3.5,.08,r*3.5,x,by+h-.06,z,C.goldTrim);
@@ -852,7 +862,7 @@ class Builder{
     if(o.merlon!==false)this.merlons(f,w,d,y+h,color,o.step||2.4);
   }
   chhatri(f,x,z,by,s=1,color=C.sand,roof=C.marbleWarm){
-    this.box(f,'stone',3.6*s,.3,3.6*s,x,by,z,color,{s:.95});
+    this.box(f,'stone',3.6*s,.3+EMBED,3.6*s,x,by-EMBED,z,color,{s:.95});
     for(const sx of[-1,1])for(const sz of[-1,1])this.post(f,x+sx*1.25*s,z+sz*1.25*s,by+.3,2.3*s,color,.2*s);
     this.box(f,'stone',3.3*s,.24,3.3*s,x,by+2.6*s,z,color);
     this.lathe(f,'stone',[[1.6*s,0],[1.74*s,.2],[1.5*s,.55],[1.02*s,.95],[.55*s,1.25],[.14*s,1.42]],16,x,by+2.84*s,z,roof,{s:1.04});
@@ -860,15 +870,15 @@ class Builder{
   }
   shikhara(f,x,by,z,w,h,tiers,color,o={}){
     const topW=o.topW??.34;
-    this.box(f,'stone',w*1.16,h*.09,w*1.16,x,by,z,C.basalt,{s:.9});
+    this.box(f,'stone',w*1.16,h*.09+EMBED,w*1.16,x,by-EMBED,z,C.basalt,{s:.9});
     const bodyH=h*.16, bodyY=by+h*.09;
     if(o.hollow){
-      const iw=o.hollow.iw, id=o.hollow.id, t=(w-iw)/2, td=(w-id)/2, dh=o.hollow.dh??3.4, dw=o.hollow.dw??3.2;
+      const iw=o.hollow.iw,id=o.hollow.id,t=(w-iw)/2,td=(w-id)/2,dh=o.hollow.dh??3.4,dw=o.hollow.dw??3.2;
       this.box(f,'stone',w,bodyH,t,x,bodyY,z-w/2+t/2,color,{s:.96});
       const sw=(w-dw)/2;
       this.box(f,'stone',sw,bodyH,td,x-(dw/2+sw/2),bodyY,z+w/2-td/2,color,{s:.96});
       this.box(f,'stone',sw,bodyH,td,x+(dw/2+sw/2),bodyY,z+w/2-td/2,color,{s:.96});
-      this.box(f,'stone',dw,bodyH-dh,td,x,bodyY+dh,z+w/2-td/2,color,{s:.9});
+      this.box(f,'stone',dw,bodyH-dh,td,x,bodyY+dh,z+w/2-td/2,color,{s:.8});
       this.box(f,'stone',t,bodyH,id,x-w/2+t/2,bodyY,z,color,{s:.8});
       this.box(f,'stone',t,bodyH,id,x+w/2-t/2,bodyY,z,color,{s:.72});
       this.box(f,'stone',iw,.2,id,x,bodyY,z,C.marbleWarm,{s:.9});
@@ -917,19 +927,23 @@ class Builder{
   stairs(f,dir,width,count,riser,tread,lx,topY,lz,color){
     const totalR=riser*count,totalT=tread*count;
     for(let i=0;i<count;i++){
-      const yy=topY-i*riser,off=(i+.5)*tread-totalT/2,hh=yy-(topY-totalR-1.2);
-      if(dir==='z')this.box(f,'stone',width,hh,tread+.04,lx,yy-hh,lz+off,color,{s:i%2?1:1.04});
-      else this.box(f,'stone',tread+.04,hh,width,lx+off,yy-hh,lz,color,{s:i%2?1:1.04});
+      const yy=topY-i*riser,off=(i+.5)*tread-totalT/2,hh=yy-(topY-totalR-1.4);
+      if(dir==='z')this.box(f,'stone',width,hh,tread+.06,lx,yy-hh,lz+off,color,{s:i%2?1:1.04});
+      else this.box(f,'stone',tread+.06,hh,width,lx+off,yy-hh,lz,color,{s:i%2?1:1.04});
     }
   }
   lampPost(f,x,z,by){
-    this.box(f,'stone',.5,.24,.5,x,by,z,C.basalt);
+    this.box(f,'stone',.5,.24+EMBED,.5,x,by-EMBED,z,C.basalt);
     this.cyl(f,'metal',.09,.14,2.6,8,x,by+.24,z,C.bronze,{ry:Math.PI/8});
     this.box(f,'metal',.3,.14,.3,x,by+2.84,z,C.gold);
     this.lathe(f,'lamp',[[.16,0],[.3,.2],[.22,.46],[.06,.62]],8,x,by+2.98,z,C.lamp,{s:1.15});
   }
+  diya(f,x,z,by,s=1){
+    this.lathe(f,'metal',[[.28*s,0],[.34*s,.1*s],[.22*s,.2*s]],8,x,by-.06,z,C.brass,{s:1.05});
+    this.lathe(f,'lamp',[[.1*s,0],[.14*s,.1*s],[.05*s,.22*s]],6,x,by+.14*s,z,C.lamp,{s:1.1});
+  }
   dhwaja(f,x,z,by,h){
-    this.box(f,'stone',1.3,.5,1.3,x,by,z,C.basalt);
+    this.box(f,'stone',1.3,.5+EMBED,1.3,x,by-EMBED,z,C.basalt);
     this.cyl(f,'stone',.3,.4,1.1,10,x,by+.5,z,C.sand);
     this.cyl(f,'metal',.1,.17,h,10,x,by+1.6,z,C.gold);
     this.box(f,'metal',1.7,.3,.3,x,by+h*.62,z,C.gold);
@@ -940,7 +954,7 @@ class Builder{
   torana(f,span,h,depth,o={}){
     for(const s of[-1,1]){
       const x=s*span/2;
-      this.box(f,'stone',2.4,1,2.6,x,0,0,C.basalt);
+      this.box(f,'stone',2.4,1+EMBED,2.6,x,-EMBED,0,C.basalt);
       this.box(f,'stone',1.9,.5,2.1,x,1,0,C.granite);
       this.cyl(f,'stone',.62,.78,h*.62,8,x,1.5,0,C.sand,{ry:Math.PI/8});
       this.box(f,'metal',1.6,.3,1.6,x,1.5+h*.62,0,C.gold);
@@ -960,6 +974,15 @@ class Builder{
     }
     if(o.lions)for(const s of[-1,1])this.box(f,'stone',1,.9,1.4,s*span*.52,1.5,0,C.marble);
   }
+  /* glowing basin floor — tiles, never a fake water plane */
+  tiles(cx,cz,y,w,d,step=1.5,color=C.tile){
+    const nx=Math.max(1,Math.floor(w/step)),nz=Math.max(1,Math.floor(d/step));
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+      if(hash2(cx+i*3.1,cz+j*5.7)<.3)continue;
+      const x=cx-w/2+step*(i+.5),z=cz-d/2+step*(j+.5),s=step*rand(.5,.72);
+      this.box(F(x,y-.07,z),'lotus',s,.14,s,0,0,0,color,{s:rand(.45,.85),ry:rand(-.2,.2)});
+    }
+  }
   kunda(cx,cz,topY,outer,levels,riser,tread,o={}){
     let inner=outer;
     for(let i=0;i<levels;i++){
@@ -974,16 +997,19 @@ class Builder{
     }
     const bottom=topY-levels*riser;
     this.box(F(cx,bottom-1.4,cz),'stone',inner+1.2,1.4,inner+1.2,0,0,0,C.basaltDark);
-    this.box(F(cx,bottom-.24,cz),'lotus',inner*.94,.3,inner*.94,0,0,0,C.pool,{s:.8});
+    this.tiles(cx,cz,bottom+.02,inner*.92,inner*.92,1.4);
     for(let i=0;i<(o.lotuses??12);i++){
       const a=rand(0,TAU),r=rand(0,Math.max(.4,inner*.34));
-      this.lathe(F(cx+Math.cos(a)*r,bottom-.05,cz+Math.sin(a)*r),'lotus',[[.02,0],[.3,.1],[.62,.3],[.4,.46],[.1,.5]],8,0,0,0,C.lotus,{s:1.25});
+      this.lathe(F(cx+Math.cos(a)*r,bottom-.02,cz+Math.sin(a)*r),'lotus',[[.02,0],[.3,.1],[.62,.3],[.4,.46],[.1,.5]],8,0,0,0,C.lotus,{s:1.25});
     }
     for(const sx of[-1,1])for(const sz of[-1,1])
       this.chhatri(F(cx+sx*(outer/2+2),topY,cz+sz*(outer/2+2)),0,0,0,.62,C.sand,C.marbleWarm);
     o.interiors?.push({x0:cx-inner/2,x1:cx+inner/2,z0:cz-inner/2,z1:cz+inner/2,floor:bottom+.2,ceil:topY+8});
+    if(o.vents)for(let i=0;i<6;i++){
+      const a=i/6*TAU;
+      o.vents.push([cx+Math.cos(a)*inner*.36,bottom+.1,cz+Math.sin(a)*inner*.36]);
+    }
   }
-  /* --- detail vocabulary --- */
   jali(f,x,y,z,w,h,cols,rows,axis='z',color=C.sand){
     const cw=w/cols,ch=h/rows,t=.18;
     for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
@@ -1013,8 +1039,8 @@ class Builder{
     }
   }
   elephant(f,x,z,by,s=1,ry=0){
-    const g=F(x,by,z,ry);
-    this.box(g,'stone',3.4*s,.4,2.2*s,0,0,0,C.basalt);
+    const g=F(x,by-EMBED,z,ry);
+    this.box(g,'stone',3.4*s,.4+EMBED,2.2*s,0,0,0,C.basalt);
     this.box(g,'stone',2.6*s,1.7*s,1.5*s,0,.4*s,0,C.granite,{s:1.02});
     this.lathe(g,'stone',[[.7*s,0],[.85*s,.4*s],[.7*s,.9*s]],10,1.5*s,1.1*s,0,C.granite);
     this.beam(g,'stone',[1.9*s,1.5*s,0],[2.3*s,.5*s,.1*s],.28*s,.28*s,C.granite);
@@ -1027,7 +1053,7 @@ class Builder{
     this.box(g,'metal',1.2*s,.5*s,1.2*s,-.1*s,2.24*s,0,C.gold);
   }
   garudaPillar(f,x,z,by,h=7){
-    this.box(f,'stone',1.6,.6,1.6,x,by,z,C.basalt);
+    this.box(f,'stone',1.6,.6+EMBED,1.6,x,by-EMBED,z,C.basalt);
     this.cyl(f,'stone',.4,.5,h,10,x,by+.6,z,C.sand);
     this.box(f,'metal',1.1,.3,1.1,x,by+h+.6,z,C.gold);
     this.box(f,'stone',.7,1.1,.5,x,by+h+.9,z,C.granite);
@@ -1036,7 +1062,7 @@ class Builder{
     this.kalasha(f,x,by+h+2.5,z,.35,C.gold,true);
   }
   nagaStone(f,x,z,by,s=1){
-    this.lathe(f,'stone',[[1.1*s,0],[1.2*s,.25],[.9*s,.5]],12,x,by,z,C.basalt);
+    this.lathe(f,'stone',[[1.1*s,0],[1.2*s,.25],[.9*s,.5]],12,x,by-EMBED,z,C.basalt);
     this.lathe(f,'stone',[[.5*s,0],[.6*s,.5],[.4*s,1.1],[.55*s,1.5]],10,x,by+.5,z,C.granite,{s:1.05});
     for(let i=0;i<5;i++){
       const a=-.6+i*.3;
@@ -1050,12 +1076,12 @@ class Builder{
   }
 }
 
-/* ---------------- room shell with open doorways ---------------- */
+/* ---------------- room shell ---------------- */
 function roomShell(B,f,w,d,h,doors,o,colliders,interiors){
   const t=.6,color=o.c??C.sand,by=f.y;
-  B.box(f,'stone',w+1,.4,d+1,0,by-.4,0,C.basalt,{s:.9});
+  B.box(f,'stone',w+1,.4+EMBED,d+1,0,by-.4-EMBED,0,C.basalt,{s:.9});
   B.box(f,'stone',w,.2,d,0,by,0,C.marbleWarm,{s:.85});
-  const gap=o.gap??2.4,dh=o.dh??3.2;
+  const gap=o.gap??2.6,dh=o.dh??3.2;
   const wall=(side)=>{
     const has=doors.includes(side);
     if(side==='n'||side==='s'){
@@ -1097,16 +1123,16 @@ function roomShell(B,f,w,d,h,doors,o,colliders,interiors){
   if(o.frieze)B.frieze(f,w*.9,by+h-.7,d/2+.1,1);
   interiors?.push({x0:f.x-w/2+t,x1:f.x+w/2-t,z0:f.z-d/2+t,z1:f.z+d/2-t,floor:by+.2,ceil:by+h-.4});
 }
-/* props */
+/* ---------------- props ---------------- */
 function chest(B,f,x,z,by,s=1){
-  B.box(f,'wood',1.5*s,.8*s,.9*s,x,by,z,C.teak);
+  B.box(f,'wood',1.5*s,.8*s,.9*s,x,by-.08,z,C.teak);
   B.box(f,'metal',1.55*s,.12*s,.95*s,x,by+.8*s,z,C.iron);
-  B.box(f,'metal',.2*s,.8*s,.95*s,x,by,z,C.iron);
+  B.box(f,'metal',.2*s,.8*s,.95*s,x,by-.08,z,C.iron);
   B.box(f,'metal',.3*s,.2*s,.1*s,x,by+.5*s,z+.48*s,C.gold);
 }
 function cot(B,f,x,z,by,ry=0){
   const g=F(f.x+x,f.y+by,f.z+z,ry);
-  for(const sx of[-1,1])for(const sz of[-1,1])B.box(g,'wood',.14,.5,.14,sx*.85,0,sz*.45,C.woodDark);
+  for(const sx of[-1,1])for(const sz of[-1,1])B.box(g,'wood',.14,.5,.14,sx*.85,-.06,sz*.45,C.woodDark);
   B.box(g,'wood',1.9,.16,1.1,0,.5,0,C.teak);
   B.box(g,'fabric',1.8,.14,1,0,.66,0,C.crimson,{s:.9});
   B.box(g,'fabric',.5,.16,.8,-.6,.8,0,C.white,{s:.9});
@@ -1114,26 +1140,26 @@ function cot(B,f,x,z,by,ry=0){
 function jars(B,f,x,z,by,n=3,s=1){
   for(let i=0;i<n;i++){
     const a=i/n*TAU;
-    B.lathe(F(f.x+x+Math.cos(a)*.5*s,f.y+by,f.z+z+Math.sin(a)*.5*s),'stone',
+    B.lathe(F(f.x+x+Math.cos(a)*.5*s,f.y+by-.1,f.z+z+Math.sin(a)*.5*s),'stone',
       [[.05,0],[.3*s,.2*s],[.4*s,.6*s],[.25*s,.9*s],[.3*s,1.05*s]],8,0,0,0,C.brick,{s:.9});
   }
 }
 function hearth(B,f,x,z,by){
-  B.box(f,'stone',1.4,.5,1.4,x,by,z,C.basalt);
+  B.box(f,'stone',1.4,.5+EMBED,1.4,x,by-EMBED,z,C.basalt);
   B.box(f,'lotus',.9,.1,.9,x,by+.5,z,C.coral,{s:.8});
   B.lathe(f,'metal',[[.4,0],[.5,.3],[.35,.6]],10,x,by+.6,z,C.copper);
-  B.box(f,'wood',.2,.2,1.2,x+1,by,z,C.woodDark,{ry:.3});
+  B.box(f,'wood',.2,.2,1.2,x+1,by-.05,z,C.woodDark,{ry:.3});
 }
 function desk(B,f,x,z,by,ry=0){
   const g=F(f.x+x,f.y+by,f.z+z,ry);
   B.box(g,'wood',1.6,.12,.9,0,.7,0,C.teak);
-  for(const sx of[-1,1])for(const sz of[-1,1])B.box(g,'wood',.12,.7,.12,sx*.7,0,sz*.35,C.woodDark);
+  for(const sx of[-1,1])for(const sz of[-1,1])B.box(g,'wood',.12,.7,.12,sx*.7,-.05,sz*.35,C.woodDark);
   B.box(g,'fabric',.7,.06,.5,-.3,.82,0,C.white,{s:.85});
   B.box(g,'wood',.4,.18,.3,.4,.82,.1,C.woodDark);
   B.box(g,'metal',.1,.3,.1,.6,.82,-.25,C.bronze);
 }
 function scales(B,f,x,z,by){
-  B.box(f,'metal',.1,1.1,.1,x,by,z,C.bronze);
+  B.box(f,'metal',.1,1.1,.1,x,by-.05,z,C.bronze);
   B.box(f,'metal',1.4,.08,.08,x,by+1.1,z,C.bronze);
   for(const s of[-1,1]){
     B.beam(f,'metal',[x+s*.65,by+1.1,z],[x+s*.65,by+.75,z],.03,.03,C.iron);
@@ -1150,27 +1176,77 @@ function mural(B,f,x,y,z,w,h,c1,c2){
 }
 function loom(B,f,x,z,by){
   const g=F(f.x+x,f.y+by,f.z+z,.2);
-  for(const sx of[-1,1])B.box(g,'wood',.14,1.8,.14,sx*.8,0,0,C.woodDark);
+  for(const sx of[-1,1])B.box(g,'wood',.14,1.8,.14,sx*.8,-.06,0,C.woodDark);
   B.box(g,'wood',1.8,.12,.12,0,1.8,0,C.teak);
   B.box(g,'wood',1.8,.12,.12,0,.5,0,C.teak);
   for(let i=0;i<7;i++)B.box(g,'fabric',.04,1.3,.04,-.7+i*.23,.5,0,C.white,{s:.8});
   B.box(g,'fabric',1.5,.5,.06,0,.55,.06,C.crimson,{s:.85});
 }
 function grainBins(B,f,x,z,by,n=3){
-  for(let i=0;i<n;i++)B.cyl(f,'stone',.8,.9,1.6,10,x+(i-1)*1.9,by,z,C.brick,{s:.9}),
-    B.lathe(f,'stone',[[.85,0],[.6,.4]],8,x+(i-1)*1.9,by+1.6,z,C.sandDark),
-    B.box(f,'lotus',.5,.08,.5,x+(i-1)*1.9,by+1.62,z,C.gold,{s:.7});
+  for(let i=0;i<n;i++){
+    B.cyl(f,'stone',.8,.9,1.6,10,x+(i-1)*1.9,by-.1,z,C.brick,{s:.9});
+    B.lathe(f,'stone',[[.85,0],[.6,.4]],8,x+(i-1)*1.9,by+1.5,z,C.sandDark);
+    B.box(f,'lotus',.5,.08,.5,x+(i-1)*1.9,by+1.52,z,C.gold,{s:.7});
+  }
 }
 function netRack(B,f,x,z,by){
-  for(const s of[-1,1])B.box(f,'wood',.14,2.4,.14,x+s*1.4,by,z,C.woodDark);
+  for(const s of[-1,1])B.box(f,'wood',.14,2.4,.14,x+s*1.4,by-EMBED,z,C.woodDark);
   B.box(f,'wood',3,.12,.12,x,by+2.4,z,C.teak);
   for(let i=0;i<6;i++)B.beam(f,'fabric',[x-1.2+i*.5,by+2.4,z],[x-1.1+i*.5,by+.6,z+.3],.03,.5,C.sandDark,{s:.8});
 }
 function ropeCoil(B,f,x,z,by,s=1){
-  for(let i=0;i<3;i++)B.lathe(f,'wood',[[.6*s-i*.06,0],[.66*s-i*.06,.1],[.5*s-i*.06,.2]],10,x,by+i*.16,z,C.sandDark,{s:.9});
+  for(let i=0;i<3;i++)B.lathe(f,'wood',[[.6*s-i*.06,0],[.66*s-i*.06,.1],[.5*s-i*.06,.2]],10,x,by-.08+i*.16,z,C.sandDark,{s:.9});
+}
+function mooringRope(B,a,b,sag=1.2,n=8){
+  for(let i=0;i<n;i++){
+    const t0=i/n,t1=(i+1)/n;
+    B.beamW('wood',
+      [lerp(a[0],b[0],t0),lerp(a[1],b[1],t0)-Math.sin(t0*Math.PI)*sag,lerp(a[2],b[2],t0)],
+      [lerp(a[0],b[0],t1),lerp(a[1],b[1],t1)-Math.sin(t1*Math.PI)*sag,lerp(a[2],b[2],t1)],.09,.09,C.sandDark,{s:.85});
+  }
+}
+function crate(B,x,z,y,s=1,rot=0){
+  const f=F(x,y-.1,z,rot);
+  B.box(f,'wood',1.3*s,1.1*s,1.3*s,0,0,0,C.teak,{s:.9});
+  B.box(f,'metal',1.36*s,.12*s,1.36*s,0,.3*s,0,C.iron);
+  B.box(f,'metal',1.36*s,.12*s,1.36*s,0,.8*s,0,C.iron);
+  B.box(f,'wood',.14*s,1.14*s,1.36*s,0,0,0,C.woodDark);
+}
+function fallenLintel(B,x,z,y,rot,len=5){
+  const f=F(x,y-.25,z,rot);
+  B.box(f,'stone',len,.7,.9,0,0,0,C.sandDark,{s:.85,ry:.04});
+  B.box(f,'stone',len*.9,.2,.96,0,.7,0,C.sand,{s:.95});
+  for(let i=0;i<Math.floor(len/1.1);i++)
+    B.box(f,'stone',.4,.3,.16,-len/2+.7+i*1.1,.2,.5,C.sand,{s:1.05});
+  B.box(f,'metal',len*.4,.08,.1,0,.72,.4,C.goldTrim,{s:.8});
+  B.box(f,'stone',1.1,.5,1.1,len/2-.4,-.1,.3,C.basalt,{s:.8,ry:.5});
+}
+function deityRelief(B,x,z,y,rot=0,s=1){
+  const f=F(x,y-EMBED,z,rot);
+  B.box(f,'stone',2.2*s,.5+EMBED,1.2*s,0,0,0,C.basalt);
+  B.box(f,'stone',1.8*s,3*s,.5*s,0,.5,0,C.sandDark,{s:.92});
+  B.box(f,'stone',1.3*s,2.3*s,.2*s,0,.8,.3*s,C.sand,{s:1.02});
+  B.lathe(f,'stone',[[.34*s,0],[.42*s,.5*s],[.3*s,1.1*s],[.36*s,1.4*s]],8,0,1,.42*s,C.granite);
+  B.lathe(f,'stone',[[.2*s,0],[.24*s,.2*s],[.16*s,.36*s]],8,0,2.4*s,.42*s,C.granite);
+  B.lathe(f,'metal',[[.5*s,0],[.55*s,.08*s],[.45*s,.14*s]],10,0,2.5*s,.2*s,C.goldTrim,{s:.85});
+  B.box(f,'metal',1.5*s,.14,.3*s,0,3.5*s,0,C.goldTrim);
+}
+function spongeCluster(B,x,z,y,s=1){
+  const f=F(x,y-.15,z,rand(0,TAU));
+  for(let i=0;i<4;i++){
+    const a=rand(0,TAU),r=rand(0,.5)*s,h=rand(.5,1.3)*s;
+    B.lathe(f,'coral',[[.16*s,0],[.2*s,h*.5],[.13*s,h],[.17*s,h*1.05]],7,Math.cos(a)*r,0,Math.sin(a)*r,i%2?C.sponge:C.coralViolet,{s:.95});
+  }
+}
+function wallGrowth(B,x0,x1,z,y,step=3.2){
+  for(let x=x0;x<x1;x+=step){
+    if(rnd()<.35)continue;
+    B.lathe(F(x+rand(-.4,.4),y-.2,z+rand(-.3,.3)),'coral',[[.2,0],[.6,.3],[.85,.6],[.5,.9]],6,0,0,0,rnd()<.5?C.coral:C.coralViolet,{s:rand(.6,1)});
+    if(rnd()<.5)spongeCluster(B,x+rand(-1,1),z+rand(-.6,.6),y,rand(.5,.9));
+  }
 }
 function bull(B,f,x,z,by,s=1){
-  const g=F(f.x+x,f.y+by,f.z+z,0);
+  const g=F(f.x+x,f.y+by-.1,f.z+z,0);
   B.box(g,'stone',2.4*s,.4,1.4*s,0,0,0,C.basalt);
   B.box(g,'stone',2*s,.9*s,1.1*s,0,.4*s,0,C.granite,{s:1.02});
   B.lathe(g,'stone',[[.5*s,0],[.6*s,.4*s],[.45*s,.7*s]],10,1.1*s,.7*s,0,C.granite);
@@ -1181,8 +1257,8 @@ function bull(B,f,x,z,by,s=1){
 
 /* ---------------- architecture families ---------------- */
 function house(B,f,w,d,o,colliders,interiors){
-  const storeys=o.storeys??2,fh=3,h=storeys*fh,color=o.c??C.sand,wing=2.4,gap=1.8;
-  B.box(f,'stone',w+1.4,.5,d+1.4,0,0,0,C.basalt,{s:.88});
+  const storeys=o.storeys??2,fh=3,h=storeys*fh,color=o.c??C.sand,wing=2.4,gap=2.2;
+  B.box(f,'stone',w+1.4,.5+EMBED,d+1.4,0,-EMBED,0,C.basalt,{s:.88});
   const base=.5;
   for(let k=0;k<storeys;k++){
     const y=base+k*fh,s=k?1.02:.84;
@@ -1202,9 +1278,10 @@ function house(B,f,w,d,o,colliders,interiors){
       B.box(f,'stone',.44,1.3,.12,px,y+1.1,-d/2-.14,C.basaltDark);
     }
   }
-  B.box(f,'metal',2.2,2.9,.16,0,base,d/2+.1,C.gold);
-  B.box(f,'wood',1.6,2.5,.14,0,base,d/2+.22,C.teak);
-  B.doorwayGlow(f,0,d/2+.3,2);
+  B.box(f,'metal',2.4,2.9,.16,0,base,d/2+.1,C.gold);
+  B.box(f,'wood',1.8,2.5,.14,0,base,d/2+.22,C.teak);
+  B.doorwayGlow(f,0,d/2+.3,2.2);
+  B.diya(f,-1.6,d/2+.6,base);B.diya(f,1.6,d/2+.6,base);
   B.box(f,'stone',2.8,.4,.5,0,base+3,d/2+.15,C.marbleWarm);
   const jx=o.jx??w*.3;
   B.box(f,'stone',2.1,1.6,1.1,jx,base+fh+.9,d/2+.5,color,{s:1.04});
@@ -1221,11 +1298,9 @@ function house(B,f,w,d,o,colliders,interiors){
   B.box(f,'stone',.3,.5,d+.5,-w/2-.2,ry+.3,0,C.marbleWarm);
   B.box(f,'stone',.3,.5,d+.5,w/2+.2,ry+.3,0,C.marbleWarm);
   if(o.kiosk)B.chhatri(f,-w*.2,0,ry+.3,.62,C.sand,C.marbleWarm);
-  if(o.stair){
-    for(let i=0;i<8;i++)B.box(f,'stone',1.6,.3,.7,w/2+.9,base+i*.85,d/2-1-i*.7,C.basalt,{s:.9});
-  }
-  B.box(f,'stone',w*.24,.5,d*.2,0,base,0,C.basalt,{s:.9});
-  B.box(f,'lotus',w*.2,.2,d*.16,0,base+.5,0,C.pool,{s:.7});
+  if(o.stair)for(let i=0;i<8;i++)B.box(f,'stone',1.6,.3,.7,w/2+.9,base+i*.85,d/2-1-i*.7,C.basalt,{s:.9});
+  B.box(f,'stone',w*.24,.5,d*.2,0,base-.05,0,C.basalt,{s:.9});
+  B.tiles(f.x,f.z,f.y+base+.46,w*.2,d*.16,.7);
   for(let i=0;i<3;i++)B.box(f,'metal',w*.86,.08,.1,0,base+.3+i*.4,d/2+.08,C.gold,{s:.85});
   B.frieze(f,w*.8,base+h-.4,d/2+.12,0);
   if(colliders){
@@ -1240,7 +1315,7 @@ function house(B,f,w,d,o,colliders,interiors){
 }
 function shrine(B,f,s,color,o,colliders){
   const w=4.2*s,d=3.6*s;
-  B.box(f,'stone',w+1.8,.6,d+1.8,0,0,0,C.basalt);
+  B.box(f,'stone',w+1.8,.6+EMBED,d+1.8,0,-EMBED,0,C.basalt);
   B.box(f,'stone',w,3.6,d,0,.6,0,color);
   B.box(f,'metal',1.6*s,2.4*s,.2,0,.7,d/2+.1,C.gold);
   B.box(f,'stone',1.1*s,2*s,.16,0,.85,d/2+.24,C.basaltDark);
@@ -1249,15 +1324,16 @@ function shrine(B,f,s,color,o,colliders){
   B.box(f,'stone',w*.7,.3,2.4*s,0,2.8*s,d/2+1,C.marbleWarm);
   B.lampPost(f,w/2+1.6,d/2+1.6,.6);
   for(let i=0;i<3;i++)B.box(f,'stone',w-i*.4,.22,.6,0,.36-i*.22,d/2+1.3+i*.55,C.basalt,{s:.9});
+  spongeCluster(B,f.x-w/2-.6,f.z+d/2,f.y+.4,.8);
   if(colliders)colliders.push({x0:f.x-w/2,x1:f.x+w/2,z0:f.z-d/2,z1:f.z+d/2,y0:f.y,y1:f.y+5});
 }
 function amphora(B,x,z,y,s,rot){
-  const f=F(x,y,z,rot);
+  const f=F(x,y-.12,z,rot);
   B.lathe(f,'stone',[[.02,0],[.2,.15],[.34,.6],[.42,1],[.26,1.4],[.18,1.55],[.24,1.68]].map(p=>[p[0]*s,p[1]*s]),9,0,0,0,C.brick,{s:.86});
   for(const sx of[-1,1])B.beam(f,'stone',[sx*.3*s,1.45*s,0],[sx*.42*s,1.05*s,0],.08*s,.08*s,C.brick,{s:.9});
 }
 function stoneAnchor(B,x,z,y,rot,s){
-  const f=F(x,y,z,rot);
+  const f=F(x,y-.18,z,rot);
   const a=[-1.1*s,0,0],b=[1.05*s,.12*s,0],c=[0,.85*s,0];
   B.beam(f,'stone',a,b,.3*s,.4*s,C.basalt);
   B.beam(f,'stone',b,c,.3*s,.4*s,C.basalt);
@@ -1278,9 +1354,15 @@ function bridge(B,f,len,o,colliders){
   for(let i=0;i<nA;i++){
     const cx=-len/2+span*(i+.5);
     B.arch(f,'stone',cx,deckY-3.2,0,span*.84,2.6,.7,5,C.basalt,{seg:9});
-    if(i>0)B.box(f,'stone',1.6,deckY-o.baseY+3.2,5,-len/2+span*i,o.baseY,0,C.basalt);
+    if(i>0){
+      B.box(f,'stone',1.6,deckY-o.baseY+3.2,5,-len/2+span*i,o.baseY-EMBED,0,C.basalt);
+      colliders?.push({x0:f.x-len/2+span*i-.8,x1:f.x-len/2+span*i+.8,z0:f.z-2.5,z1:f.z+2.5,y0:f.y+o.baseY,y1:f.y+deckY});
+    }
   }
-  for(const s of[-1,1])B.box(f,'stone',2.2,deckY-o.baseY+1.4,5.4,s*(len/2-.6),o.baseY,0,C.basalt);
+  for(const s of[-1,1]){
+    B.box(f,'stone',2.2,deckY-o.baseY+1.4,5.4,s*(len/2-.6),o.baseY-EMBED,0,C.basalt);
+    colliders?.push({x0:f.x+s*(len/2-.6)-1.1,x1:f.x+s*(len/2-.6)+1.1,z0:f.z-2.7,z1:f.z+2.7,y0:f.y+o.baseY,y1:f.y+deckY});
+  }
   if(colliders)colliders.push({x0:f.x-len/2,x1:f.x+len/2,z0:f.z-2.9,z1:f.z+2.9,y0:f.y+deckY,y1:f.y+deckY+2.6});
 }
 
@@ -1294,6 +1376,7 @@ function buildSeaWalls(B,colliders){
       for(let z=z0+8;z<z1-4;z+=18)B.box(F(x-side*3,-62,z),'stone',2.4,26,2.2,0,0,0,C.basaltDark);
       B.box(F(x,-26,cz),'stone',6.4,.6,len,0,0,0,C.granite);
       B.merlons(F(x,-25.4,cz),5.8,len,0,C.basalt,2.4);
+      wallGrowth(B,z0,z1,x-side*3.4,-58,7);
       colliders.push({x0:x-3.2,x1:x+3.2,z0,z1,y0:-62,y1:-25});
     }
     for(const z of[-190,-130,100,160]){
@@ -1312,15 +1395,16 @@ function buildSeaWalls(B,colliders){
       B.box(F(x,-48,z-2.8),'stone',.9,.9,1.6,0,0,0,C.basalt);
       B.box(F(x,-47.2,z-2.8),'metal',.4,.3,.4,0,0,0,C.gold);
     }
+    B.tiles((x0+x1)/2,z,-48.05,70,3,2.4,C.aquaDeep);
     colliders.push({x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:z-4,z1:z+4,y0:-58,y1:-48});
   }
 }
-function buildCitadel(B,colliders,lights,interiors){
+function buildCitadel(B,colliders,lights,interiors,vents){
   const f=F(0,-34,-150);
   B.box(f,'stone',132,2,98,0,-2,0,C.pav,{s:.96});
   B.box(f,'stone',134,.5,100,0,-.4,0,C.basalt,{s:.85});
   B.box(f,'stone',20,1.4,52,0,-1.4,58,C.pav);
-  B.box(f,'stone',53,1.3,41,0,0,0,C.basalt);
+  B.box(f,'stone',53,1.3+EMBED,41,0,-EMBED,0,C.basalt);
   B.box(f,'stone',50.5,1.3,38.5,0,1.3,0,C.basalt,{s:1.06});
   B.box(f,'stone',48,1.3,36,0,2.6,0,C.granite);
   colliders.push({x0:-26.5,x1:26.5,z0:-170.5,z1:-129.5,y0:-34,y1:-30.1});
@@ -1354,33 +1438,36 @@ function buildCitadel(B,colliders,lights,interiors){
   B.box(t,'stone',64,2.2,17,0,0,0,C.sand);
   B.box(t,'stone',60,.4,14,0,2.2,0,C.marbleWarm);
   B.parapet(t,60,14,2.6,.7,C.marble,{step:3});
-  /* west pool + garden */
+  /* west pool — glowing floor, bubble curtain */
   const wp=F(-66,-46,-150);
   B.box(wp,'stone',18,12,27,0,0,0,C.basalt);
   B.stairs(F(-60.5,-34,-150),'x',22,16,.75,.7,0,0,0,C.basalt);
-  B.box(F(-68,-45.4,-150),'lotus',6,.4,24,0,0,0,C.pool,{s:.75});
+  B.tiles(-68,-150,-45.1,5.6,23,1.5);
+  for(let i=0;i<4;i++)vents.push([-68,-45,-162+i*8]);
   B.chhatri(F(-66,-34,-136),0,0,0,.8,C.sand,C.marbleWarm);
   B.nagaStone(F(-66,-34,-164),0,0,1.1);
   B.lampPost(F(-60,-34,-140),0,0,0);B.lampPost(F(-72,-34,-160),0,0,0);
-  /* Antahpura palace */
-  const pw=F(58,-34,-150);
-  B.box(pw,'stone',50,1.2,50,0,-1.2,0,C.pav,{s:.94});
+  /* Antahpura */
+  B.box(F(58,-35.2,-150),'stone',50,1.2,50,0,0,0,C.pav,{s:.94});
   for(const[z0,z1]of[[-24,-6],[6,24]]){
-    B.box(F(34,-34,-150+(z0+z1)/2),'stone',1.2,5,z1-z0,0,0,0,C.basalt);
+    B.box(F(34,-34.4,-150+(z0+z1)/2),'stone',1.2,5,z1-z0,0,0,0,C.basalt);
     colliders.push({x0:33.4,x1:34.6,z0:-150+z0,z1:-150+z1,y0:-34,y1:-29});
   }
   B.box(F(34,-31,-150),'stone',1.4,1.2,12,0,0,0,C.granite);
   B.doorwayGlow(F(34,-34,-150),0,0,6,'x');
-  B.box(F(82,-34,-150),'stone',1.2,5,48,0,0,0,C.basalt);
-  B.box(F(58,-34,-174),'stone',48,5,1.2,0,0,0,C.basalt);
-  B.box(F(58,-34,-126),'stone',48,5,1.2,0,0,0,C.basalt);
+  B.box(F(82,-34.4,-150),'stone',1.2,5,48,0,0,0,C.basalt);
+  B.box(F(58,-34.4,-174),'stone',48,5,1.2,0,0,0,C.basalt);
+  B.box(F(58,-34.4,-126),'stone',48,5,1.2,0,0,0,C.basalt);
   B.merlons(F(58,-29,-174),48,1.2,0,C.basalt,2);
   B.merlons(F(58,-29,-126),48,1.2,0,C.basalt,2);
+  wallGrowth(B,36,80,-173.2,-34,4);
+  wallGrowth(B,36,80,-126.8,-34,4);
   colliders.push({x0:81.4,x1:82.6,z0:-174,z1:-126,y0:-34,y1:-29},
                  {x0:34,x1:82,z0:-174.6,z1:-173.4,y0:-34,y1:-29},
                  {x0:34,x1:82,z0:-126.6,z1:-125.4,y0:-34,y1:-29});
   B.box(F(58,-34,-150),'stone',18,.3,16,0,0,0,C.marbleWarm,{s:.9});
-  B.box(F(58,-33.7,-150),'lotus',5,.2,5,0,0,0,C.pool,{s:.7});
+  B.tiles(58,-150,-33.72,4.6,4.6,1.1);
+  vents.push([58,-33.7,-150]);
   for(const sx of[-1,1])for(const sz of[-1,1])B.lampPost(F(58+sx*7,-34,-150+sz*6),0,0,0);
   roomShell(B,F(58,-34,-166),14,10,4.6,['s'],{c:C.sandLight,frieze:true},colliders,interiors);
   cot(B,F(58,-33.8,-168),0,0,0);
@@ -1406,12 +1493,9 @@ function buildCitadel(B,colliders,lights,interiors){
   }
   chest(B,F(71,-33.8,-146),0,0,.8);
   B.lampPost(F(71,-33.8,-154),0,0,0);
-  /* bath hall */
   roomShell(B,F(58,-34,-104),18,14,5,['n'],{c:C.marbleWarm,roofC:C.marble},colliders,interiors);
-  B.kunda(58,-107,-33.8,9,3,1.1,.9,{lotuses:6,interiors});
+  B.kunda(58,-107,-33.8,9,3,1.1,.9,{lotuses:6,interiors,vents});
   for(const sx of[-1,1])for(const sz of[-1,1])B.column(F(58+sx*6,-33.8,-104+sz*4),0,0,0,4,.35,C.marble);
-  lights.push({pos:[58,-36,-107],color:0x6ff2e0,int:60,dist:44});
-  /* granary / kitchen / scribe */
   roomShell(B,F(-58,-34,-196),16,12,4.6,['s'],{c:C.sand},colliders,interiors);
   grainBins(B,F(-58,-33.8,-199),0,0,3);
   jars(B,F(-63,-33.8,-193),0,0,4);
@@ -1427,14 +1511,14 @@ function buildCitadel(B,colliders,lights,interiors){
   for(let i=0;i<3;i++)B.box(F(-5+i*5,-33.8,-203),'wood',.8,.5,.6,0,0,0,C.woodDark);
   mural(B,F(0,-32.4,-211.4),0,0,0,8,2.2,C.muralB,C.muralC);
   B.lampPost(F(-8,-33.8,-203),0,0,0);B.lampPost(F(8,-33.8,-203),0,0,0);
-  /* bastions, flag, elephants, lamps */
   for(const sx of[-1,1])for(const sz of[-1,1]){
-    const bx=sx*62,bz=-150+sz*36;
     if(sx>0)continue;
-    B.cyl(F(bx,-34,bz),'stone',4.7,5.2,10,8,0,0,0,C.basalt,{ry:Math.PI/8});
+    const bx=sx*62,bz=-150+sz*36;
+    B.cyl(F(bx,-34.5,bz),'stone',4.7,5.2,10.5,8,0,0,0,C.basalt,{ry:Math.PI/8});
     B.box(F(bx,-24,bz),'stone',10.5,.6,10.5,0,0,0,C.granite);
     B.merlons(F(bx,-23.4,bz),10,10,0,C.basalt,1.7);
     B.kalasha(F(bx,-22.8,bz),0,0,0,.45,C.gold,true);
+    spongeCluster(B,bx+4.8,bz,-34,1);
     colliders.push({x0:bx-5.2,x1:bx+5.2,z0:bz-5.2,z1:bz+5.2,y0:-34,y1:-23});
   }
   B.dhwaja(F(0,-34,-122),0,0,0,17);
@@ -1444,27 +1528,36 @@ function buildCitadel(B,colliders,lights,interiors){
   for(const sx of[-1,1])for(let i=0;i<6;i++)B.lampPost(F(sx*22,-34,-196+i*12),0,0,0);
   for(const sx of[-1,1])for(let i=0;i<3;i++)B.lampPost(F(sx*15,-34,-104+i*7),0,0,0);
   for(const sx of[-1,1]){
-    B.box(F(sx*7.5,-34,-104),'metal',.4,9,.4,0,0,0,C.bronze);
+    B.box(F(sx*7.5,-34.4,-104),'metal',.4,9,.4,0,0,0,C.bronze);
     B.beam(F(sx*7.5,-27.5,-104),'fabric',[0,0,0],[sx*1.7,-.4,.2],.06,2.6,C.crimson);
   }
   for(const[sx,sz]of[[-34,-112],[34,-112],[-34,-186]]){
-    B.box(F(sx,-34,sz),'stone',2.2,2.6,.5,0,0,0,C.marbleWarm);
+    B.box(F(sx,-34.4,sz),'stone',2.2,2.6,.5,0,0,0,C.marbleWarm);
     B.box(F(sx,-31.6,sz),'metal',1.8,.24,.24,0,0,0,C.gold);
   }
+  /* micro-archaeology */
+  fallenLintel(B,-40,-128,-34,.5,6);
+  fallenLintel(B,30,-190,-34,-.8,5);
+  fallenLintel(B,-20,-100,-34,1.2,4.5);
+  deityRelief(B,-46,-150,-34,Math.PI/2,1.1);
+  deityRelief(B,26,-118,-34,-.4,1);
+  for(let i=0;i<10;i++)B.diya(F(rand(-24,24),-34,-172+rand(0,44)),0,0,1);
+  wallGrowth(B,-26,26,-170.8,-34,3);
+  wallGrowth(B,-26,26,-129.2,-34,3);
+  spongeCluster(B,-27,-150,-34,1.2);
+  crate(B,-50,-118,-34,1,.4);crate(B,44,-186,-34,.9,1.1);
 }
-function buildTemple(B,colliders,lights,interiors){
+function buildTemple(B,colliders,lights,interiors,vents){
   const f=F(155,-40,-105);
   const sl=(cx,cz,w,d)=>{B.box(F(cx,-42,cz),'stone',w,2,d,0,0,0,C.pav,{s:.95});};
   sl(155,-158,108,14);sl(155,-88,108,84);sl(122,-138,38,26);sl(188,-138,44,26);
-  B.box(f,'stone',40,1.2,40,0,0,0,C.basalt);
+  B.box(f,'stone',40,1.2+EMBED,40,0,-EMBED,0,C.basalt);
   B.box(f,'stone',35,1.2,35,0,1.2,0,C.basalt,{s:1.06});
   B.box(f,'stone',31,1.3,31,0,2.4,0,C.granite);
   for(let i=0;i<5;i++)B.box(f,'stone',12-i*.5,.34,.9,0,2.4-i*.34,16+i*.85,C.basalt,{s:1+i*.04});
-  B.shikhara(f,0,3.7,0,23,33,20,C.sand,{topW:.3,glow:true,niches:true,
-    hollow:{iw:11,id:11,dh:3.6,dw:3.4,colliders,interiors}});
+  B.shikhara(f,0,3.7,0,23,33,20,C.sand,{topW:.3,glow:true,niches:true,hollow:{iw:11,id:11,dh:3.6,dw:3.4,colliders,interiors}});
   lights.push({pos:[155,-5,-105],color:0xffd9a0,int:150,dist:95});
   lights.push({pos:[155,-34,-105],color:0xffcf90,int:50,dist:34});
-  /* pradakshina: jali ring + prakara wall */
   for(const s of[-1,1]){
     B.jali(F(155+s*13.5,-36.3,-105),-105,0,0,22,3,10,4,'x',C.sandLight);
     B.box(F(155+s*16,-36.3,-105),'stone',.8,3.4,30,0,0,0,C.sandDark,{s:.9});
@@ -1480,7 +1573,7 @@ function buildTemple(B,colliders,lights,interiors){
     B.shikhara(f,sx*13.5,11.1,sz*13.5,6.6,13.5,8,C.sand,{topW:.28,glow:false,niches:false});
   }
   const m=F(155,-36,-88);
-  B.box(m,'stone',25,.6,18,0,-.6,0,C.basalt);
+  B.box(m,'stone',25,.6+EMBED,18,0,-.6-EMBED,0,C.basalt);
   B.box(m,'stone',23,.4,16,0,0,0,C.marbleWarm);
   for(let ix=0;ix<6;ix++)for(let iz=0;iz<8;iz++){
     if((ix===2||ix===3)&&(iz===3||iz===4))continue;
@@ -1497,9 +1590,8 @@ function buildTemple(B,colliders,lights,interiors){
   B.box(m,'stone',9,2.6,5.5,0,7,0,C.sand);
   B.lathe(m,'stone',[[.4,0],[1.7,.5],[1.9,1],[1.2,1.7],[.3,2.2]],14,0,9.6,0,C.marbleWarm);
   B.kalasha(m,0,11.8,0,.6,C.gold,true);
-  /* nandi mandapa */
   const nm=F(155,-36,-80);
-  B.box(nm,'stone',7,.5,7,0,0,0,C.basalt);
+  B.box(nm,'stone',7,.5+EMBED,7,0,-EMBED,0,C.basalt);
   for(const sx of[-1,1])for(const sz of[-1,1])B.post(nm,sx*2.6,sz*2.6,.5,3,C.sand,.26);
   B.box(nm,'roof',7.4,.4,7.4,0,3.5,0,C.marbleWarm);
   B.lathe(nm,'stone',[[1.8,0],[2,.4],[1.2,1.1],[.2,1.5]],12,0,3.9,0,C.marbleWarm);
@@ -1511,7 +1603,7 @@ function buildTemple(B,colliders,lights,interiors){
   B.garudaPillar(F(143,-36,-65),0,0,6);
   B.elephant(F(167,-36,-65),0,0,.9,Math.PI);
   const g=F(155,-40,-124);
-  B.box(g,'stone',22,1.2,12,0,0,0,C.basalt);
+  B.box(g,'stone',22,1.2+EMBED,12,0,-EMBED,0,C.basalt);
   for(const s of[-1,1]){
     B.box(g,'stone',7.2,6.4,8,s*5.7,1.2,0,C.granite);
     B.box(g,'metal',7.6,.4,8.4,s*5.7,7.2,0,C.gold);
@@ -1535,22 +1627,30 @@ function buildTemple(B,colliders,lights,interiors){
   colliders.push({x0:146,x1:164,z0:-128,z1:-120,y0:-32,y1:-8});
   for(const sx of[-1,1]){
     const s=F(155+sx*26,-40,-105);
-    B.box(s,'stone',9,1.3,9,0,0,0,C.basalt);
+    B.box(s,'stone',9,1.3+EMBED,9,0,-EMBED,0,C.basalt);
     B.shikhara(s,0,1.3,0,4.4,8.6,6,C.sand,{topW:.32,glow:sx>0,niches:true});
     B.box(s,'metal',3,4.4,.3,0,1.4,4.4,C.gold);
     B.box(s,'stone',2.2,3.6,.24,0,1.7,4.55,C.basaltDark);
     colliders.push({x0:155+sx*26-4.5,x1:155+sx*26+4.5,z0:-109.5,z1:-100.5,y0:-40,y1:-33});
   }
-  B.kunda(155,-138,-40,17,5,2,1.3,{lotuses:12,interiors});
+  B.kunda(155,-138,-40,17,5,2,1.3,{lotuses:12,interiors,vents});
   for(let i=0;i<8;i++)for(const s of[-1,1])B.lampPost(F(155+s*13.5,-40,-54-i*5.2),0,0,0);
   for(const sx of[-1,1])for(const sz of[-1,1]){
     const bx=155+sx*46,bz=-105+sz*42;
-    B.cyl(F(bx,-40,bz),'stone',3.8,4.2,9,8,0,0,0,C.basalt,{ry:Math.PI/8});
+    B.cyl(F(bx,-40.5,bz),'stone',3.8,4.2,9.5,8,0,0,0,C.basalt,{ry:Math.PI/8});
     B.merlons(F(bx,-31.2,bz),8,8,0,C.basalt,1.6);
     colliders.push({x0:bx-4.2,x1:bx+4.2,z0:bz-4.2,z1:bz+4.2,y0:-40,y1:-31});
   }
+  fallenLintel(B,143,-99,-40,.3,5);
+  fallenLintel(B,168,-118,-40,1.1,4.5);
+  fallenLintel(B,150,-57,-40,-.4,5.5);
+  deityRelief(B,140,-70,-40,.3,1.1);
+  deityRelief(B,170,-70,-40,-.3,1.1);
+  for(let i=0;i<8;i++)B.diya(F(155+(i%2?13:-13),-36.3,-92-i*3),0,0,.9);
+  wallGrowth(B,136,174,-124.8,-40,3.4);
+  spongeCluster(B,135,-105,-40,1.3);spongeCluster(B,175,-105,-40,1.2);
 }
-function buildHarbor(B,colliders,lights,interiors){
+function buildHarbor(B,colliders,lights,interiors,vents){
   B.box(F(0,-56,185),'stone',34,7,8,0,0,0,C.basalt);
   B.box(F(0,-49.6,185),'stone',28,1.2,10,0,0,0,C.granite);
   for(let i=0;i<3;i++)B.box(F(0,-50.6-i*.5,179.6-i*.9),'stone',26-i*2,.5,1.2,0,0,0,C.granite,{s:1+i*.05});
@@ -1567,32 +1667,38 @@ function buildHarbor(B,colliders,lights,interiors){
     B.box(F(qx,-52,228),'stone',56,7,18,0,0,0,C.basalt);
     B.box(F(qx,-45.6,228),'stone',58,.8,20,0,0,0,C.pav);
     B.box(F(qx,-44.8,228),'stone',58,.3,.6,0,0,-9.6,C.marbleWarm);
+    const bollards=[];
     for(let i=0;i<5;i++){
       const z=220+i*4;
-      B.cyl(F(qx-14,-44.8,z),'stone',.3,.4,.7,8,0,0,0,C.basalt,{ry:Math.PI/8});
-      B.box(F(qx-14,-44.1,z),'metal',.44,.2,.44,0,0,0,C.gold);
+      B.cyl(F(qx-14,-45.2,z),'stone',.3,.4,.8,8,0,0,0,C.basalt,{ry:Math.PI/8});
+      B.box(F(qx-14,-44.3,z),'metal',.44,.2,.44,0,0,0,C.gold);
+      bollards.push([qx-14,-44.2,z]);
     }
+    for(let i=0;i<bollards.length-1;i++)mooringRope(B,bollards[i],bollards[i+1],.9,6);
     for(let i=0;i<7;i++){const a=rand(0,TAU),r=rand(1,8);amphora(B,qx+Math.cos(a)*r,228+Math.sin(a)*r*1.2,-44.8,rand(.7,1.1),rand(0,TAU));}
+    for(let i=0;i<5;i++)crate(B,qx+rand(-10,10),228+rand(-6,6),-44.8,rand(.8,1.2),rand(0,TAU));
     netRack(B,F(qx+8,-44.8,224),0,0,0);
     ropeCoil(B,F(qx-6,-44.8,232),0,0,1);
+    ropeCoil(B,F(qx+4,-44.8,222),0,0,.8);
     B.lampPost(F(qx-15,-44.8,219),0,0,0);B.lampPost(F(qx+15,-44.8,237),0,0,0);
+    wallGrowth(B,qx-28,qx+28,219.4,-50,4);
     colliders.push({x0:qx-29,x1:qx+29,z0:219,z1:237,y0:-52,y1:-44.6});
     for(let i=0;i<9;i++){
       const a=Math.PI*(.8+i*.05),r=21;
       const x=s*(40+Math.cos(a)*r),z=190+Math.sin(a)*r;
-      B.box(F(x,-50,z),'stone',5.4,3.4,2.2,0,0,0,C.basalt);
+      B.box(F(x,-50.4,z),'stone',5.4,3.8,2.2,0,0,0,C.basalt);
       if(i%2===0)stoneAnchor(B,x,z,-46.6,rand(0,TAU),.8);
+      if(i%3===0)mooringRope(B,[x,-46.4,z],[x+s*4,-49.5,z+3],1.4,6);
     }
     for(let i=0;i<5;i++){
       const z=178+i*7;
       B.box(F(s*(92+i*2),-52,z),'stone',6+i,6,7,0,0,0,C.basalt);
       B.box(F(s*(92+i*2),-46.2,z),'stone',6.5+i,.4,7.5,0,0,0,C.pav);
     }
-    B.cyl(F(s*80,-50,170),'stone',4.7,5.2,12,8,0,0,0,C.basalt,{ry:Math.PI/8});
+    B.cyl(F(s*80,-50.5,170),'stone',4.7,5.2,12.5,8,0,0,0,C.basalt,{ry:Math.PI/8});
     B.merlons(F(s*80,-38.2,170),10,10,0,C.basalt,1.8);
     colliders.push({x0:s*80-5.2,x1:s*80+5.2,z0:164.8,z1:175.2,y0:-50,y1:-38});
   }
-  /* customs house + warehouses */
   roomShell(B,F(34,-45.4,206),16,12,4.6,['w','s'],{c:C.stucco,frieze:true},colliders,interiors);
   for(let i=0;i<3;i++)desk(B,F(30+i*4,-45.2,203),0,0,0);
   scales(B,F(30,-45.2,209),0,0,0);
@@ -1602,17 +1708,17 @@ function buildHarbor(B,colliders,lights,interiors){
   for(let i=0;i<3;i++){
     roomShell(B,F(-48+i*8,-45.4,206),7,10,4.2,['s'],{c:C.sandDark},colliders,interiors);
     for(let k=0;k<4;k++)amphora(B,-48+i*8+rand(-2,2),206+rand(-3,3),-45.2,rand(.7,1),rand(0,TAU));
-    B.box(F(-48+i*8,-45.2,203),'wood',1.4,1,1.2,0,0,0,C.teak);
-    for(let k=0;k<5;k++)B.cyl(F(-48+i*8+rand(-2,2),-45.2,209+rand(-1,1)),'stone',rand(.3,.6),rand(.4,.7),rand(.4,.8),6,0,0,0,C.basalt);
+    crate(B,-48+i*8,-45.2+0,203,1,rand(0,TAU));
+    for(let k=0;k<5;k++)B.cyl(F(-48+i*8+rand(-2,2),-45.4,209+rand(-1,1)),'stone',rand(.3,.6),rand(.4,.7),rand(.4,.8),6,0,0,0,C.basalt);
   }
-  /* deepa-stambha — lamp column, not a lighthouse */
+  /* deepa-stambha */
   const ds=F(0,-50,262);
   B.cyl(ds,'stone',11,12,6,12,0,0,0,C.basalt);
   B.box(ds,'stone',18,.6,18,0,5.6,0,C.pav);
   B.lathe(ds,'stone',[[4,0],[4.2,.5],[3.4,1.4]],12,0,6.2,0,C.marble);
   B.cyl(ds,'stone',1.5,2.2,3,8,0,7.6,0,C.marble,{ry:Math.PI/8});
   for(let t=0;t<5;t++){
-    const y=10.6+t*3.1, r=1.5-t*.16;
+    const y=10.6+t*3.1,r=1.5-t*.16;
     B.cyl(ds,'stone',r*.92,r,3.1,8,0,y,0,C.marble,{ry:Math.PI/8,s:1.02});
     B.box(ds,'metal',r*2.4,.2,r*2.4,0,y+3.1,0,C.goldTrim);
     for(let i=0;i<8;i++){
@@ -1624,9 +1730,10 @@ function buildHarbor(B,colliders,lights,interiors){
   B.lathe(ds,'stone',[[1.2,0],[1.8,.4],[2.2,.9],[1.6,1.3]],12,0,26.1,0,C.marbleWarm);
   B.lathe(ds,'lamp',[[1.5,0],[1.9,.5],[1.6,1.1],[.9,1.5]],12,0,27.4,0,C.lamp,{s:1.35});
   B.kalasha(ds,0,28.9,0,.7,C.gold,true);
+  spongeCluster(B,3,266,-44.4,1.2);spongeCluster(B,-3.4,258,-44.4,1);
   colliders.push({x0:-2.4,x1:2.4,z0:259.6,z1:264.4,y0:-44,y1:-22});
   lights.push({pos:[0,-21,262],color:0xffd9a0,int:220,dist:130});
-  B.box(F(12,-49.8,255),'stone',7,3.8,7,0,0,0,C.stucco);
+  B.box(F(12,-50.2,255),'stone',7,4.2,7,0,0,0,C.stucco);
   B.box(F(12,-46,255),'stone',7.8,.4,7.8,0,0,0,C.sand);
   B.lathe(F(12,-45.6,255),'stone',[[2.1,0],[2.1,.5],[1.2,1.2],[.1,1.7]],8,0,0,0,C.brick);
   colliders.push({x0:8.5,x1:15.5,z0:251.5,z1:258.5,y0:-50,y1:-44});
@@ -1651,50 +1758,71 @@ function buildHarbor(B,colliders,lights,interiors){
   B.beamW('wood',[cx-2.8,base+8.6,cz+1.8],[cx+3,base+8.1,cz+2.8],.2,.25,C.woodDark);
   B.beamW('fabric',[cx-2.6,base+8.5,cz+1.9],[cx-1.4,base+5.6,cz+2.6],.05,2.2,C.crimson);
   for(let i=0;i<14;i++){const a=rand(0,TAU),r=rand(1,9);amphora(B,cx+Math.cos(a)*r,cz+Math.sin(a)*r,base+.2,rand(.6,1),rand(0,TAU));}
+  for(let i=0;i<6;i++)crate(B,cx+rand(-8,8),cz+rand(-12,12),base+.2,rand(.7,1),rand(0,TAU));
   for(let i=0;i<24;i++)B.box(F(cx+rand(-9,9),base+rand(.2,.5),cz+rand(-15,15)),'metal',rand(.15,.3),.08,rand(.15,.3),0,0,0,C.gold,{ry:rand(0,TAU)});
   lights.push({pos:[-20,-46,244],color:0x66e0ff,int:45,dist:44});
-  B.box(F(-20,-50,222),'stone',3.4,2.2,.5,0,0,0,C.marbleWarm);
+  B.box(F(-20,-50.4,222),'stone',3.4,2.6,.5,0,0,0,C.marbleWarm);
   B.box(F(-20,-47.9,222),'metal',2.6,.4,.3,0,0,0,C.gold);
+  fallenLintel(B,20,-49.8,196,.7,6);
+  deityRelief(B,-14,-48.4,190,.2,1);
+  vents.push([0,-49,225],[0,-49,205],[-40,-45,212]);
 }
-function buildGhats(B,colliders,lights,interiors){
+function buildGhats(B,colliders,lights,interiors,vents){
   const Y=-36;
   const sl=(cx,cz,w,d)=>B.box(F(cx,Y-2,cz),'stone',w,2,d,0,0,0,C.pav,{s:.94});
   sl(-178,-22.5,80,11);sl(-178,32.5,80,51);sl(-212.5,-5,11,28);sl(-160.5,-5,45,28);
-  B.box(F(-132,-47.2,18),'lotus',34,.4,86,0,0,0,C.aquaDeep,{s:.55});
+  /* channel bed: glowing tiles instead of a water plane */
+  for(let i=0;i<CHANNEL.length-1;i++){
+    const a=CHANNEL[i],b=CHANNEL[i+1];
+    for(let t=0;t<1;t+=.12){
+      const x=lerp(a[0],b[0],t),z=lerp(a[1],b[1],t);
+      if(z<-40||z>210)continue;
+      B.tiles(x,z,heightAt(x,z)+.05,7,7,2.2,C.aquaDeep);
+    }
+  }
+  for(let i=0;i<6;i++)vents.push([-132+rand(-8,8),-49,-10+i*12]);
   B.stairs(F(-160,Y,15),'x',28,26,.78,.62,0,0,0,C.basalt);
   for(const s of[-1,1]){
     B.box(F(-151,Y-5.2,15+s*14.4),'stone',21,12,.8,0,0,0,C.basalt);
     B.box(F(-151,Y+1.1,15+s*14.4),'stone',21.3,.4,1.1,0,0,0,C.marbleWarm);
     for(let i=0;i<6;i++)B.box(F(-163+i*4,Y+1.5,15+s*14.4),'metal',.4,1,.4,0,0,0,C.gold);
   }
-  B.kunda(KUNDA.x,KUNDA.z,Y,24,5,2.6,1.4,{lotuses:16,interiors});
+  B.kunda(KUNDA.x,KUNDA.z,Y,24,5,2.6,1.4,{lotuses:16,interiors,vents});
   lights.push({pos:[KUNDA.x,-42,KUNDA.z],color:0x59f0dc,int:130,dist:78});
   [[-165,30],[-185,30],[-165,0],[-185,0]].forEach(([x,z],i)=>shrine(B,F(x,Y,z),i%2?.8:1,i===0?C.white:C.sand,{glow:i===1},colliders));
   B.nagaStone(F(-172,Y,20),0,0,1.2);
   B.nagaStone(F(-208,Y,-20),0,0,1);
   bridge(B,F(-120,-44,15),42,{deckY:5.9,baseY:0,arches:3},colliders);
   lights.push({pos:[-120,-36,15],color:0x8ff0e0,int:35,dist:42});
-  B.lathe(F(-171,Y+.1,9),'stone',[[.2,0],[1.3,.3],[1.45,.5],[1.3,.7],[.2,.8]],16,0,0,0,C.basalt);
-  for(let i=0;i<8;i++){const a=i/8*TAU;B.beamW('metal',[-171+Math.cos(a)*.3,Y+.85,9+Math.sin(a)*.3],[-171+Math.cos(a)*1.15,Y+.85,9+Math.sin(a)*1.15],.1,.12,C.gold);}
+  vents.push([-126,-46,15],[-114,-46,15]);
+  B.lathe(F(-171,Y-.1,9),'stone',[[.2,0],[1.3,.3],[1.45,.5],[1.3,.7],[.2,.8]],16,0,0,0,C.basalt);
+  for(let i=0;i<8;i++){const a=i/8*TAU;B.beamW('metal',[-171+Math.cos(a)*.3,Y+.75,9+Math.sin(a)*.3],[-171+Math.cos(a)*1.15,Y+.75,9+Math.sin(a)*1.15],.1,.12,C.gold);}
   for(const[x,z]of[[-170,-20],[-185,20],[-208,42]]){
-    B.lathe(F(x,Y,z),'stone',[[1.8,0],[1.8,.7],[1.5,.9],[1.5,1.1]],12,0,0,0,C.basalt);
-    B.lathe(F(x,Y+.4,z),'lotus',[[1.3,0],[1.3,.2]],10,0,0,0,C.pool,{s:.7});
+    B.lathe(F(x,Y-.15,z),'stone',[[1.8,0],[1.8,.7],[1.5,.9],[1.5,1.1]],12,0,0,0,C.basalt);
+    B.tiles(x,z,Y+.35,2.2,2.2,.8);
   }
   for(const[x,z]of[[-218,-28],[-218,58],[-138,-28],[-138,58]]){
-    B.cyl(F(x,Y,z),'stone',4.2,4.6,10,8,0,0,0,C.basalt,{ry:Math.PI/8});
+    B.cyl(F(x,Y-.5,z),'stone',4.2,4.6,10.5,8,0,0,0,C.basalt,{ry:Math.PI/8});
     B.merlons(F(x,Y+10,z),9,9,0,C.basalt,1.8);
     colliders.push({x0:x-4.6,x1:x+4.6,z0:z-4.6,z1:z+4.6,y0:Y,y1:Y+10});
   }
   for(let i=0;i<6;i++)B.lampPost(F(-198+i*10,Y,49),0,0,0);
   for(const z of[-15,38])B.stairs(F(-128,Y,z),'x',12,14,.7,.6,-4,0,0,C.basalt);
   B.box(F(-182,Y+.4,58),'stone',55,1,1.2,0,0,0,C.marbleWarm);
+  fallenLintel(B,-176,Y,44,.4,5);
+  fallenLintel(B,-146,Y-2,-14,1.2,4);
+  deityRelief(B,-160,Y,36,.1,.9);
+  deityRelief(B,-190,Y,36,-.1,.9);
+  for(let i=0;i<8;i++)B.diya(F(-166+i*2.4,Y+1.5,15+(i%2?14.4:-14.4)),0,0,.8);
+  wallGrowth(B,-216,-176,-27.4,Y,3);
+  spongeCluster(B,-219,-5,Y,1.2);
 }
-function buildGuilds(B,colliders,lights,interiors){
+function buildGuilds(B,colliders,lights,interiors,vents){
   const Y=-42;
   B.box(F(-35,Y-2,45),'stone',120,2,112,0,0,0,C.pav,{s:.95});
   B.box(F(-35,Y-.4,45),'stone',122,.5,114,0,0,0,C.basalt,{s:.85});
   const a=F(-35,Y,22);
-  B.box(a,'stone',42,1,9,0,0,0,C.basalt);
+  B.box(a,'stone',42,1+EMBED,9,0,-EMBED,0,C.basalt);
   B.box(a,'stone',40,5.3,.7,0,1,-3.6,C.sand);
   colliders.push({x0:-55,x1:-15,z0:17.7,z1:19,y0:Y,y1:Y+6.5});
   for(let i=0;i<10;i++){
@@ -1707,8 +1835,9 @@ function buildGuilds(B,colliders,lights,interiors){
   B.parapet(a,42,10,6.9,.5,C.marbleWarm,{step:2.6});
   for(let i=0;i<10;i++)B.box(a,'metal',.2,2.4,1.6,-18+i*4,3.2,-3.2,C.gold,{s:.8});
   const w=F(-35,Y,44);
-  B.lathe(w,'stone',[[3.4,0],[3.4,.9],[3.1,1.1],[3.1,1.3]],8,0,0,0,C.basalt);
-  B.lathe(w,'lotus',[[2.8,0],[2.8,.4]],8,0,.5,0,C.pool,{s:.75});
+  B.lathe(w,'stone',[[3.4,0],[3.4,.9],[3.1,1.1],[3.1,1.3]],8,0,-.15,0,C.basalt);
+  B.tiles(-35,44,Y+.42,5,5,1.1);
+  vents.push([-35,Y+.4,44]);
   for(let i=0;i<8;i++){
     const an=i/8*TAU+.39;
     B.cyl(F(-35+Math.cos(an)*3.3,Y+1.2,44+Math.sin(an)*3.3),'metal',.1,.14,3.2,8,0,0,0,C.bronze,{ry:Math.PI/8});
@@ -1724,15 +1853,13 @@ function buildGuilds(B,colliders,lights,interiors){
     B.box(F(gx,Y+7.2,60),'metal',16,1,1,0,0,0,C.gold);
     B.box(F(gx,Y+8.2,60),'stone',12,.6,1.2,0,0,0,C.marble);
   }
-  /* pearl guild interior */
   B.box(F(-55,Y+.5,52),'wood',8,.9,1.4,0,0,0,C.teak);
   scales(B,F(-58,Y+1.4,52),0,0,0);
   chest(B,F(-52,Y+.5,55),0,0,1);
   coins(B,F(-55,Y+1.4,52),0,0,14);
   for(let i=0;i<5;i++)B.box(F(-58+i*1.5,Y+1.4,50),'metal',.8,.1,.6,0,0,0,C.gold,{s:.9});
   B.lampPost(F(-59,Y+.5,49),0,0,0);
-  /* spice guild interior */
-  for(let i=0;i<5;i++)B.lathe(F(-19+i*2,Y+.5,55),'stone',[[.4,0],[.6,.4],[.5,.9],[.3,1.1]],8,0,0,0,C.brick,{s:.9});
+  for(let i=0;i<5;i++)B.lathe(F(-19+i*2,Y+.4,55),'stone',[[.4,0],[.6,.4],[.5,.9],[.3,1.1]],8,0,0,0,C.brick,{s:.9});
   B.box(F(-15,Y+.5,52),'metal',3,.14,.14,0,1.6,0,C.bronze);
   chest(B,F(-11,Y+.5,55),0,0,.9);
   B.lampPost(F(-19,Y+.5,49),0,0,0);
@@ -1748,22 +1875,30 @@ function buildGuilds(B,colliders,lights,interiors){
   for(let i=0;i<12;i++){
     const x=-55+i*3.4,z=15.6;
     B.box(F(x,Y+.9,z),'wood',2.4,.4,1.3,0,0,0,C.teak);
-    for(const s of[-1,1])B.box(F(x+s*.9,Y,z),'metal',.1,2.5,.1,0,0,0,C.bronze);
+    for(const s of[-1,1])B.box(F(x+s*.9,Y-.1,z),'metal',.1,2.6,.1,0,0,0,C.bronze);
     const awn=i%3===0?C.crimson:i%3===1?C.aquaDeep:C.sandLight;
     B.box(F(x,Y+2.5,z),'fabric',2.9,.14,1.9,0,0,0,awn,{ry:.06*(i%2?1:-1)});
     for(let k=0;k<3;k++)B.box(F(x-.6+k*.6,Y+1.3,z),'stone',.4,.24,.4,0,0,0,C.coral,{s:.9});
+    if(i%4===0)crate(B,x+rand(-1,1),z+rand(1,2.4),Y,rand(.6,.9),rand(0,TAU));
   }
   for(let i=0;i<20;i++){const an=rand(0,TAU),r=rand(4,26);amphora(B,-35+Math.cos(an)*r,45+Math.sin(an)*r*.8,Y+.2,rand(.6,1),rand(0,TAU));}
   bridge(B,F(32,-44,60),48,{deckY:3.6,baseY:0,arches:3},colliders);
   for(const[x,z]of[[-90,-6],[-90,96],[20,-6],[20,96]]){
-    B.cyl(F(x,Y,z),'stone',4.5,5,11,8,0,0,0,C.basalt,{ry:Math.PI/8});
+    B.cyl(F(x,Y-.5,z),'stone',4.5,5,11.5,8,0,0,0,C.basalt,{ry:Math.PI/8});
     B.merlons(F(x,Y+11,z),9.5,9.5,0,C.basalt,1.9);
     colliders.push({x0:x-5,x1:x+5,z0:z-5,z1:z+5,y0:Y,y1:Y+11});
   }
   for(let i=0;i<10;i++){if(i%3===2)continue;B.lampPost(F(-88+i*9,Y,4.5),0,0,0);}
   for(const[x,z]of[[-35,30],[-35,64],[-68,88],[2,88]])B.lampPost(F(x,Y,z),0,0,0);
+  fallenLintel(B,-70,Y,66,.6,5);
+  fallenLintel(B,4,Y,20,-.9,4.5);
+  deityRelief(B,-35,Y,10,0,1);
+  for(let i=0;i<8;i++)B.diya(F(-52+i*4,Y+1,19.4),0,0,.8);
+  ropeCoil(B,F(20,Y,58),0,0,1);
+  wallGrowth(B,-54,-16,18.2,Y,3);
+  spongeCluster(B,-38,47,Y,1);
 }
-function buildResidential(B,colliders,lights,interiors){
+function buildResidential(B,colliders,lights,interiors,vents){
   const Y=-38;
   B.box(F(150,Y-2,75),'stone',102,2,94,0,0,0,C.pav,{s:.95});
   B.box(F(150,Y-.4,75),'stone',104,.5,96,0,0,0,C.basalt,{s:.85});
@@ -1784,17 +1919,18 @@ function buildResidential(B,colliders,lights,interiors){
   for(const z of[48,64,80,96])B.box(F(142,Y+.1,z),'stone',70,.2,3.4,0,0,0,C.sandDark,{s:.8});
   for(const x of[126,142,158,174])B.box(F(x,Y+.15,72),'stone',3.4,.2,80,0,0,0,C.sandDark,{s:.72});
   const cw=F(150,Y+.2,72);
-  B.lathe(cw,'stone',[[2.6,0],[2.6,.8],[2.25,1],[2.25,1.2]],8,0,0,0,C.basalt);
-  B.lathe(cw,'lotus',[[2,0],[2,.3]],8,0,.5,0,C.pool,{s:.75});
+  B.lathe(cw,'stone',[[2.6,0],[2.6,.8],[2.25,1],[2.25,1.2]],8,0,-.15,0,C.basalt);
+  B.tiles(150,72,Y+.6,3.6,3.6,.9);
+  vents.push([150,Y+.6,72]);
   for(let i=0;i<4;i++){const an=i/4*TAU+.78;B.lampPost(F(150+Math.cos(an)*5,Y,72+Math.sin(an)*5),0,0,0);}
   shrine(B,F(182,Y,55),1.1,C.sand,{glow:true},colliders);
   lights.push({pos:[182,-31,55],color:0xffc0a0,int:45,dist:44});
   for(const[x,z]of[[126,64],[158,64],[126,96],[158,96]]){
-    B.lathe(F(x,Y,z),'stone',[[1.6,0],[1.6,.6],[1.3,.8],[1.3,1]],8,0,0,0,C.basalt);
-    B.lathe(F(x,Y+.3,z),'lotus',[[1.2,0],[1.2,.2]],8,0,0,0,C.pool,{s:.6});
+    B.lathe(F(x,Y-.15,z),'stone',[[1.6,0],[1.6,.6],[1.3,.8],[1.3,1]],8,0,0,0,C.basalt);
+    B.tiles(x,z,Y+.3,2,2,.7);
   }
   for(const[x,z]of[[190,28],[190,116]]){
-    B.cyl(F(x,Y,z),'stone',2.4,3.4,14,12,0,0,0,C.basalt);
+    B.cyl(F(x,Y-.5,z),'stone',2.4,3.4,14.5,12,0,0,0,C.basalt);
     for(let i=0;i<4;i++)B.cyl(F(x,Y+3+i*3,z),'stone',3.3-i*.24,3.36-i*.24,.4,12,0,0,0,C.granite);
     B.box(F(x,Y+14,z),'stone',8,.5,8,0,0,0,C.granite);
     B.lathe(F(x,Y+14.5,z),'metal',[[3.8,0],[3.8,.4],[2.8,1.3],[1.1,2.2],[.1,2.7]],12,0,0,0,C.copper);
@@ -1806,32 +1942,39 @@ function buildResidential(B,colliders,lights,interiors){
     B.box(F(196,-46,cz),'stone',4.5,20,len,0,0,0,C.basalt);
     B.box(F(196,-26.4,cz),'stone',5.4,.5,len,0,0,0,C.granite);
     B.merlons(F(196,-25.9,cz),4.8,len,0,C.basalt,1.7);
+    wallGrowth(B,z0,z1,193.4,-44,5);
     colliders.push({x0:193.7,x1:198.3,z0,z1,y0:-46,y1:-25.5});
   }
   for(const[x,z]of[[120,32],[136,32],[166,104],[110,70],[186,70],[142,104],[158,32],[120,104]])
     B.lampPost(F(x,Y,z),0,0,0);
   B.box(F(150,Y+.5,124),'stone',82,.6,1.4,0,0,0,C.marbleWarm);
   for(let i=0;i<14;i++)amphora(B,rand(106,176),rand(32,100),Y+.2,rand(.5,.9),rand(0,TAU));
+  for(let i=0;i<6;i++)crate(B,rand(112,172),rand(36,98),Y,rand(.6,.9),rand(0,TAU));
+  fallenLintel(B,142,Y,100,.3,5);
+  deityRelief(B,176,Y,88,-.5,.9);
+  spongeCluster(B,193,60,-44,1.1);
 }
 function buildEnvironment(B,kelpData,vents){
   for(let i=0;i<80;i++){
     const x=rand(-430,430),z=rand(-330,470);
     if(PLATEAU.some(p=>Math.abs(x-p.x)<p.rx*.8&&Math.abs(z-p.z)<p.rz*.8))continue;
-    const y=heightAt(x,z),s=rand(1,3.8);
-    B.cyl(F(x,y,z,rand(0,TAU)),'stone',s*rand(.4,.8),s,rand(1,2.5),5+((i*3)%4),0,0,0,i%3?C.basaltDark:C.silt,{s:.9});
-    if(i%5===0)B.lathe(F(x+1,y+.6,z),'coral',[[.2,0],[.9,.4],[1.2,.9],[.8,1.3]],7,0,0,0,C.coral,{s:1});
+    const y=seat(x,z,.5),s=rand(1,3.8);
+    B.cyl(F(x,y,z,rand(0,TAU)),'stone',s*rand(.4,.8),s,rand(1.4,2.9),5+((i*3)%4),0,0,0,i%3?C.basaltDark:C.silt,{s:.9});
+    if(i%5===0)B.lathe(F(x+1,y+.9,z),'coral',[[.2,0],[.9,.4],[1.2,.9],[.8,1.3]],7,0,0,0,C.coral,{s:1});
+    if(i%7===0)spongeCluster(B,x+rand(-2,2),z+rand(-2,2),y+.4,rand(.7,1.3));
   }
   const reefs=[[-205,-185],[205,-185],[-205,125],[205,125]];
   reefs.forEach(([rx,rz])=>{
     for(let i=0;i<16;i++){
-      const an=rand(0,TAU),r=rand(0,22),x=rx+Math.cos(an)*r,z=rz+Math.sin(an)*r*.8,y=heightAt(x,z);
-      B.cyl(F(x,y,z,rand(0,TAU)),'stone',rand(.5,1.6),rand(1,3.4),rand(1,2),6,0,0,0,i%2?C.basalt:C.silt);
+      const an=rand(0,TAU),r=rand(0,22),x=rx+Math.cos(an)*r,z=rz+Math.sin(an)*r*.8,y=seat(x,z,.5);
+      B.cyl(F(x,y,z,rand(0,TAU)),'stone',rand(.5,1.6),rand(1,3.4),rand(1.4,2.4),6,0,0,0,i%2?C.basalt:C.silt);
       const cc=i%3?C.coral:C.coralViolet;
       for(let b=0;b<4;b++){
         const ba=rand(0,TAU),len=rand(1,2.2);
-        B.beamW('coral',[x,y+.8,z],[x+Math.cos(ba)*len*.5,y+.8+len*.6,z+Math.sin(ba)*len*.5],.14,.1,cc);
-        B.beamW(i%4===0?'lotus':'coral',[x+Math.cos(ba)*len*.5,y+.8+len*.6,z+Math.sin(ba)*len*.5],[x+Math.cos(ba)*len,y+.8+len,z+Math.sin(ba)*len],.09,.07,i%4===0?C.lotus:cc);
+        B.beamW('coral',[x,y+1,z],[x+Math.cos(ba)*len*.5,y+1+len*.6,z+Math.sin(ba)*len*.5],.14,.1,cc);
+        B.beamW(i%4===0?'lotus':'coral',[x+Math.cos(ba)*len*.5,y+1+len*.6,z+Math.sin(ba)*len*.5],[x+Math.cos(ba)*len,y+1+len,z+Math.sin(ba)*len],.09,.07,i%4===0?C.lotus:cc);
       }
+      if(i%4===0)spongeCluster(B,x+rand(-2,2),z+rand(-2,2),y+.5,rand(.6,1.1));
     }
     for(let i=0;i<5;i++)kelpData.push({x:rx+rand(-24,24),z:rz+rand(-20,20),h:rand(5,12),c:i%2});
   });
@@ -1839,29 +1982,32 @@ function buildEnvironment(B,kelpData,vents){
   for(const[gx,gz]of groves)for(let i=0;i<9;i++){
     const x=gx+rand(-20,20),z=gz+rand(-16,16);
     kelpData.push({x,z,h:rand(3.5,10),c:i%3?0:1});
-    if(i%3===0)B.lathe(F(x+1,heightAt(x,z)+.4,z),'coral',[[.2,0],[.8,.4],[1.1,.8],[.7,1.2]],7,0,0,0,i%2?C.coral:C.coralViolet);
+    if(i%3===0)B.lathe(F(x+1,seat(x,z,.4)+.4,z),'coral',[[.2,0],[.8,.4],[1.1,.8],[.7,1.2]],7,0,0,0,i%2?C.coral:C.coralViolet);
   }
   for(let i=0;i<12;i++)kelpData.push({x:-20+rand(-10,10),z:244+rand(-16,16),h:rand(4,11),c:0});
   for(let i=0;i<10;i++)kelpData.push({x:-235+rand(-12,12),z:-40+rand(-40,40),h:rand(4,9),c:0});
   for(const[x,z,y]of[[140,-95,-40],[170,-116,-40],[122,-118,-40],[34,-130,-34],[-45,-174,-34],[-193,-25,-36]])
-    B.lathe(F(x+rand(-1,1),y,z+rand(-1,1)),'coral',[[.2,0],[.9,.5],[1.3,1],[.9,1.5]],7,0,0,0,C.coral);
+    B.lathe(F(x+rand(-1,1),y-.2,z+rand(-1,1)),'coral',[[.2,0],[.9,.5],[1.3,1],[.9,1.5]],7,0,0,0,C.coral);
   const ruins=[[-310,-40],[280,-230],[-300,240],[310,300],[80,-290],[-90,200],[120,-40],[-330,110]];
   ruins.forEach(([x,z])=>{
-    const f=F(x,heightAt(x,z),z,rand(0,TAU));
-    B.box(f,'stone',8,1,8,0,0,0,C.basalt,{s:.85});
+    const f=F(x,seat(x,z,.5),z,rand(0,TAU));
+    B.box(f,'stone',8,1.5,8,0,0,0,C.basalt,{s:.85});
     for(let k=0;k<6;k++){
       if(rnd()<.25)continue;
       const px=rand(-2.8,2.8),pz=rand(-2.8,2.8);
-      B.cyl(f,'stone',.4,.46,rand(2.5,6),8,px,1,pz,C.sandDark,{ry:Math.PI/8,s:.85});
-      if(rnd()<.5)B.box(f,'stone',4,.5,.5,px+rand(-1,1),.4,pz,C.sand,{s:.7});
+      B.cyl(f,'stone',.4,.46,rand(2.5,6),8,px,1.1,pz,C.sandDark,{ry:Math.PI/8,s:.85});
+      if(rnd()<.5)B.box(f,'stone',4,.5,.5,px+rand(-1,1),.9,pz,C.sand,{s:.7});
     }
+    fallenLintel(B,x+rand(-5,5),z+rand(-5,5),f.y+.4,rand(0,TAU),rand(3,6));
+    if(rnd()<.6)deityRelief(B,x+rand(-4,4),z+rand(-4,4),f.y+.4,rand(0,TAU),rand(.7,1.1));
+    spongeCluster(B,x+3,z-3,f.y+.6,1);
   });
   for(let i=0;i<16;i++){
     const x=rand(-250,250),z=rand(-200,300);
     if(PLATEAU.some(p=>Math.abs(x-p.x)<p.rx*.5&&Math.abs(z-p.z)<p.rz*.5))continue;
-    B.cyl(F(x,heightAt(x,z)+.3,z,rand(0,TAU)),'stone',rand(1,2),rand(3,8),rand(.6,1.2),7,0,0,0,C.silt,{s:.8});
+    B.cyl(F(x,seat(x,z,.5),z,rand(0,TAU)),'stone',rand(1,2),rand(3,8),rand(1,1.8),7,0,0,0,C.silt,{s:.8});
   }
-  const wf=F(-240,heightAt(-240,-90),-90,.4);
+  const wf=F(-240,seat(-240,-90,.6),-90,.4);
   for(let i=0;i<10;i++){
     const t=i/9,z=-11+t*22,y=.4+Math.sin(t*Math.PI)*2;
     B.beam(wf,'stone',[-3.5,y,z],[0,Math.sin(t*Math.PI)*.6,z],.16,.16,C.marbleWarm,{s:.9});
@@ -1870,11 +2016,16 @@ function buildEnvironment(B,kelpData,vents){
   B.beam(wf,'stone',[0,.2,-12],[0,.5,13],.3,.3,C.marbleWarm);
   for(let i=0;i<7;i++){
     const x=-52+i*5.5,z=10.8;
-    B.box(F(x,-42,z),'metal',.3,6,.3,0,0,0,C.bronze);
+    B.box(F(x,-42.4,z),'metal',.3,6.4,.3,0,0,0,C.bronze);
     B.beamW('fabric',[x,-37.5,z],[x+1.8,-37.9,z+.3],.05,1.9,i%2?C.aquaDeep:C.crimson);
   }
   const prom=[[115,-80],[92,-96],[70,-112],[48,-128],[26,-144],[0,-70],[-35,-70],[-70,-56],[-100,-30],[-138,-20],[60,20],[84,40],[110,60],[132,78],[178,90],[-72,20],[-100,45],[-14,20],[8,70]];
-  for(const[x,z]of prom)B.lampPost(F(x,groundAt(x,z)-1.2,z),0,0,0);
+  for(const[x,z]of prom)B.lampPost(F(x,seat(x,z,.35),z),0,0,0);
+  for(let i=0;i<10;i++){
+    const x=rand(-260,260),z=rand(-220,340);
+    if(PLATEAU.some(p=>Math.abs(x-p.x)<p.rx*.6&&Math.abs(z-p.z)<p.rz*.6))continue;
+    crate(B,x,z,seat(x,z,.4),rand(.7,1.1),rand(0,TAU));
+  }
   vents.push([KUNDA.x,-49,KUNDA.z],[155,-47,-138],[-35,-41,44],[-20,-50,244],[150,-37,72],[28,-33,-162],[-170,-35,-20],[0,-49,225],[58,-36,-107]);
 }
 function buildTerrain(){
@@ -1924,21 +2075,32 @@ function injectCaustics(mat){
         float caus=causticPat(vCw.xz*0.32,uTime*0.55);
         float mask=0.22+0.78*clamp(vCn.y,0.0,1.0);
         outgoingLight+=diffuseColor.rgb*vec3(0.4,0.92,0.86)*caus*mask*uCaustic*0.85;
+        /* depth-based colour absorption: reds die first with depth & distance */
+        float depthT=clamp((4.0-vCw.y)/72.0,0.0,1.0);
+        vec3 absorb=mix(vec3(1.0),vec3(0.58,0.9,1.0),depthT*0.6);
+        float wd=length(vViewPosition);
+        float wfog=1.0-exp(-pow(wd*0.0062,1.6));
+        absorb*=mix(vec3(1.0),vec3(0.62,0.92,1.0),wfog*0.7);
+        outgoingLight*=absorb;
+        outgoingLight+=vec3(0.0,0.012,0.018)*wfog;
       }`);
   };
-  mat.customProgramCacheKey=()=>'caustic-v1';
+  mat.customProgramCacheKey=()=>'caustic-v2';
 }
 const WATER_VERT=`varying vec3 vW;void main(){vW=(modelMatrix*vec4(position,1.0)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
 const WATER_FRAG=`
 uniform float uTime;uniform vec3 uSunDir;uniform float uSunInt;uniform vec3 uFogC;uniform float uFogD;
 varying vec3 vW;
-float wave(vec2 p,float t){return sin(p.x*.085+t*.82)*.34+sin(p.y*.117-t*.66)*.26+sin((p.x+p.y)*.052+t*.47)*.2+sin((p.x-p.y)*.21-t*1.15)*.055;}
+float wave(vec2 p,float t){
+  return sin(p.x*.085+t*.82)*.34+sin(p.y*.117-t*.66)*.26+sin((p.x+p.y)*.052+t*.47)*.2
+        +sin((p.x-p.y)*.21-t*1.15)*.075+sin(p.x*.42+t*1.7)*.035+sin(p.y*.37-t*1.4)*.03;
+}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){
   vec3 V=normalize(cameraPosition-vW);
-  float e=.6,h0=wave(vW.xz,uTime),hx=wave(vW.xz+vec2(e,0.),uTime),hz=wave(vW.xz+vec2(0.,e),uTime);
+  float e=.5,h0=wave(vW.xz,uTime),hx=wave(vW.xz+vec2(e,0.),uTime),hz=wave(vW.xz+vec2(0.,e),uTime);
   vec3 N=normalize(vec3((h0-hx)/e,1.,(h0-hz)/e));
-  N=normalize(mix(N,vec3(0.,1.,0.),.35));
+  N=normalize(mix(N,vec3(0.,1.,0.),.22));
   bool below=cameraPosition.y<4.0;
   if(below)N=-N;
   float fres=pow(1.-abs(dot(N,V)),3.);
@@ -1948,11 +2110,21 @@ void main(){
   float d=length(cameraPosition-vW);
   vec3 col;
   if(below){
-    float snell=smoothstep(.15,.85,V.y);
-    col=mix(vec3(.03,.16,.17),vec3(.5,.88,.84),snell*.85);
-    col+=vec3(.5,.95,.9)*fres*.4;
-    col+=vec3(1.,.95,.78)*glint;
-    col+=vec3(.55,.95,.9)*sparkle*.35;
+    /* Snell's window: refracted view direction wobbled by surface ripples */
+    vec3 R=normalize(V+N*0.42);
+    float up=clamp(R.y,0.,1.);
+    float snell=smoothstep(0.60,0.88,up);
+    float rim=smoothstep(0.52,0.62,up)*(1.0-smoothstep(0.62,0.74,up));
+    col=mix(vec3(.02,.13,.15),vec3(.55,.93,.88),snell);
+    col+=vec3(.45,.95,.9)*rim*.55;
+    col+=vec3(.5,.95,.9)*fres*.35;
+    float sd=pow(max(dot(R,normalize(uSunDir)),0.),420.)*4.5*uSunInt;
+    col+=vec3(1.,.96,.8)*sd;
+    col+=vec3(1.,.95,.78)*glint*.6;
+    col+=vec3(.55,.95,.9)*sparkle*.4*snell;
+    /* ripple caustic shimmer across the ceiling */
+    float rip=sin(vW.x*.5+uTime*1.3)*sin(vW.z*.46-uTime*1.1);
+    col+=vec3(.2,.5,.48)*max(rip,0.)*.12*(0.3+snell);
     col=mix(col,uFogC,1.-exp(-pow(d*uFogD*.8,2.)));
   }else{
     col=mix(vec3(.012,.1,.11),vec3(.4,.8,.76),fres);
@@ -1960,7 +2132,7 @@ void main(){
     col=mix(col,uFogC*.9,1.-exp(-pow(d*uFogD*.85,2.)));
   }
   float edge=smoothstep(760.,430.,d);
-  gl_FragColor=vec4(col,mix(.72,.94,fres)*edge+.06);
+  gl_FragColor=vec4(col,mix(.78,.96,fres)*edge+.05);
 }`;
 const SHAFT_VERT=`
 attribute float aPhase;varying vec2 vUv;varying float vPh;varying float vD;
@@ -1969,11 +2141,11 @@ const SHAFT_FRAG=`
 uniform float uTime;uniform float uRays;varying vec2 vUv;varying float vPh;varying float vD;
 void main(){
   float ax=smoothstep(0.,.22,vUv.x)*smoothstep(1.,.78,vUv.x);
-  float ay=pow(vUv.y,1.6);
+  float ay=pow(vUv.y,1.5);
   float flick=.55+.45*sin(uTime*.3+vPh*6.2831);
-  float fade=smoothstep(420.,110.,vD);
+  float fade=smoothstep(430.,110.,vD);
   vec3 col=mix(vec3(.18,.55,.55),vec3(.95,.88,.6),vUv.y*.7);
-  gl_FragColor=vec4(col,ax*ay*flick*fade*uRays*.13);
+  gl_FragColor=vec4(col,ax*ay*flick*fade*uRays*.14);
 }`;
 const SNOW_VERT=`
 attribute float aSeed;attribute float aSize;uniform float uTime;uniform float uPx;varying float vA;
@@ -1999,6 +2171,18 @@ void main(){
 const BUBBLE_FRAG=`
 varying float vA;
 void main(){float r=length(gl_PointCoord-.5);float ring=smoothstep(.5,.36,r)*smoothstep(.2,.34,r);float core=smoothstep(.16,.0,r)*.4;gl_FragColor=vec4(vec3(.75,.98,.95),(ring+core)*vA);}`;
+const DRIFT_VERT=`
+attribute float aSeed;uniform float uTime;uniform float uPx;varying float vA;
+void main(){
+  float t=uTime*.55+aSeed*17.0;
+  vec3 off=vec3(mod(aSeed*37.0+t*1.7,26.0)-13.0,mod(aSeed*61.0+t*.45,14.0)-7.0,mod(aSeed*91.0+t*1.15,26.0)-13.0);
+  vec3 p=cameraPosition+off;
+  vec4 mv=modelViewMatrix*vec4(p,1.);float d=-mv.z;
+  gl_PointSize=clamp(uPx*(95.0/max(d,1.0)),1.0,3.6*uPx);
+  vA=smoothstep(17.0,4.0,d)*smoothstep(1.6,4.5,d)*.5;
+  gl_Position=projectionMatrix*mv;
+}`;
+const DRIFT_FRAG=`varying float vA;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.6,.92,.88),smoothstep(.5,.05,r)*vA);}`;
 const GradeShader={
   uniforms:{tDiffuse:{value:null},uTime:{value:0},uVig:{value:.34},uGrain:{value:.04}},
   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
@@ -2008,7 +2192,7 @@ const GradeShader={
     vec3 c=texture2D(tDiffuse,vUv).rgb;
     float l=dot(c,vec3(.2126,.7152,.0722));
     c=mix(c,c*vec3(1.05,1.0,.93),smoothstep(.5,2.,l)*.35);
-    c=mix(c,c*vec3(.9,1.02,1.07),smoothstep(.5,.0,l)*.42);
+    c=mix(c,c*vec3(.88,1.02,1.08),smoothstep(.5,.0,l)*.46);
     float v=length((vUv-.5)*vec2(1.,.78));
     c*=1.-smoothstep(.42,.95,v)*uVig;
     float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+uTime*91.7)*43758.5453);
@@ -2051,13 +2235,13 @@ async function buildWorld(onStage){
   const B=new Builder(),colliders=[],lights=[],kelpData=[],vents=[],interiors=[];
   const stage=async(label,pct,fn)=>{onStage(pct,label);await nextFrame();fn();};
   await stage('Raising the sea floor',8,()=>buildSeaWalls(B,colliders));
-  await stage('Laying citadel & palace rooms',22,()=>buildCitadel(B,colliders,lights,interiors));
-  await stage('Carving the sanctum & pradakshina',36,()=>buildTemple(B,colliders,lights,interiors));
-  await stage('Opening harbour & lamp column',50,()=>buildHarbor(B,colliders,lights,interiors));
-  await stage('Descending the Gomati ghats',62,()=>buildGhats(B,colliders,lights,interiors));
-  await stage('Furnishing the guild bazaar',72,()=>buildGuilds(B,colliders,lights,interiors));
-  await stage('Building courtyard lanes',82,()=>buildResidential(B,colliders,lights,interiors));
-  await stage('Seeding reef and kelp',92,()=>buildEnvironment(B,kelpData,vents));
+  await stage('Laying citadel & palace rooms',22,()=>buildCitadel(B,colliders,lights,interiors,vents));
+  await stage('Carving the sanctum & pradakshina',36,()=>buildTemple(B,colliders,lights,interiors,vents));
+  await stage('Opening harbour & lamp column',50,()=>buildHarbor(B,colliders,lights,interiors,vents));
+  await stage('Descending the Gomati ghats',62,()=>buildGhats(B,colliders,lights,interiors,vents));
+  await stage('Furnishing the guild bazaar',72,()=>buildGuilds(B,colliders,lights,interiors,vents));
+  await stage('Building courtyard lanes',82,()=>buildResidential(B,colliders,lights,interiors,vents));
+  await stage('Seeding reef, kelp & archaeology',92,()=>buildEnvironment(B,kelpData,vents));
   await stage('Compiling the abyss',97,()=>{});
   return{B,colliders,lights,kelpData,vents,interiors};
 }
@@ -2111,6 +2295,7 @@ function initEngine(world){
   const terrain=new THREE.Mesh(buildTerrain(),terrainMat);
   terrain.receiveShadow=true;scene.add(terrain);
 
+  /* kelp — seated into seabed */
   const blade=new THREE.PlaneGeometry(1,1,1,6);
   blade.translate(0,.5,0);
   {const p=blade.attributes.position;
@@ -2137,8 +2322,8 @@ function initEngine(world){
   kelp.frustumCulled=false;kelp.receiveShadow=true;
   {const d=new THREE.Object3D(),cc=new THREE.Color();
    world.kelpData.forEach((k,i)=>{
-     d.position.set(k.x,heightAt(k.x,k.z),k.z);d.rotation.set(0,rand(0,TAU),0);
-     d.scale.set(rand(.5,1),k.h,1);d.updateMatrix();
+     d.position.set(k.x,heightAt(k.x,k.z)-.5,k.z);d.rotation.set(0,rand(0,TAU),0);
+     d.scale.set(rand(.5,1),k.h+.5,1);d.updateMatrix();
      kelp.setMatrixAt(i,d.matrix);
      cc.copy(k.c?C.kelpLight:C.kelp).multiplyScalar(rand(.7,1.1));
      kelp.setColorAt(i,cc);
@@ -2146,6 +2331,7 @@ function initEngine(world){
    kelp.instanceMatrix.needsUpdate=true;kelp.instanceColor.needsUpdate=true;}
   scene.add(kelp);
 
+  /* fish — seabed schools + upper pelagic schools */
   const body=new THREE.LatheGeometry([[.001,0],[.07,.08],[.11,.22],[.13,.34],[.1,.48],[.05,.6],[.001,.66]].map(p=>new THREE.Vector2(p[0],p[1])),7);
   body.rotateX(Math.PI/2);body.translate(0,0,-.33);
   const tail=new THREE.BufferGeometry();
@@ -2160,6 +2346,12 @@ function initEngine(world){
     const n=si%2?14:18;
     for(let i=0;i<n;i++)fishData.push({cx,cz,r:r*rand(.4,1),a0:rand(0,TAU),y:clamp(heightAt(cx,cz)+rand(3,14),-70,-6),ph:rand(0,60),sp:rand(.7,1.3)*(si%2?1:-1),s:rand(.55,1.15),tint:si%3});
   });
+  const fishBase=fishData.length;
+  const upperSchools=[[0,-60,60],[60,60,70],[-90,-40,55],[0,200,80],[150,-60,50],[-160,60,60],[40,-160,55],[-40,140,65]];
+  upperSchools.forEach(([cx,cz,r],si)=>{
+    for(let i=0;i<16;i++)fishData.push({cx,cz,r:r*rand(.5,1),a0:rand(0,TAU),y:rand(-17,-3),ph:rand(0,60),sp:rand(.5,.9)*(si%2?1:-1),s:rand(1.4,2.5),tint:si%3});
+  });
+  const fishPelagic=fishData.length-fishBase;
   const fish=new THREE.InstancedMesh(fishGeo,fishMat,fishData.length);
   fish.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   fish.frustumCulled=false;
@@ -2171,10 +2363,95 @@ function initEngine(world){
    fish.instanceColor.needsUpdate=true;}
   scene.add(fish);
 
-  const snowN=1600,snowPos=new Float32Array(snowN*3),snowSeed=new Float32Array(snowN),snowSize=new Float32Array(snowN);
+  /* mantas — graceful silhouettes in the upper column */
+  const mantaGeo=(()=>{
+    const p=[0,0,1.7, -1.1,.15,.5, -3.2,.35,-.2, -1,.1,-.9, 0,.12,-1.3, 1,.1,-.9, 3.2,.35,-.2, 1.1,.15,.5, 0,.05,-3.4, 0,.2,0];
+    const idx=[0,1,9, 1,2,9, 2,3,9, 3,4,9, 4,5,9, 5,6,9, 6,7,9, 7,0,9, 4,8,9];
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(p),3));
+    g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(20),2));
+    g.setIndex(idx);g.computeVertexNormals();
+    return g;
+  })();
+  const mantaMat=new THREE.MeshStandardMaterial({color:0x27424a,roughness:.6,metalness:.1,side:THREE.DoubleSide,envMapIntensity:.5});
+  mantaMat.onBeforeCompile=sh=>{
+    sh.uniforms.uTime=U_TIME;
+    sh.vertexShader=sh.vertexShader
+      .replace('#include <common>','#include <common>\nuniform float uTime;')
+      .replace('#include <begin_vertex>',`#include <begin_vertex>
+      #ifdef USE_INSTANCING
+        float mph=instanceMatrix[3][0]*.13+instanceMatrix[3][2]*.09;
+        float flap=sin(uTime*1.9+mph);
+        transformed.y+=flap*pow(abs(position.x)/3.2,1.7)*1.15;
+      #endif`);
+  };
+  mantaMat.customProgramCacheKey=()=>'manta-v1';
+  const mantaData=[];
+  for(let i=0;i<7;i++)mantaData.push({cx:rand(-60,60),cz:rand(-80,160),r:rand(45,95),a0:rand(0,TAU),y:rand(-13,-5),sp:rand(.12,.22)*(i%2?1:-1),s:rand(1.2,2.3),ph:rand(0,60)});
+  const mantas=new THREE.InstancedMesh(mantaGeo,mantaMat,mantaData.length);
+  mantas.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mantas.frustumCulled=false;scene.add(mantas);
+
+  /* jellyfish — pulsing bells */
+  const jellyGeo=(()=>{
+    const bell=new THREE.LatheGeometry([[.02,0],[.5,.12],[.72,.4],[.5,.62],[.12,.7]].map(p=>new THREE.Vector2(p[0],p[1])),10);
+    const parts=[bell];
+    for(let i=0;i<6;i++){
+      const a=i/6*TAU,t=new THREE.BoxGeometry(.05,.9,.05);
+      t.translate(Math.cos(a)*.3,-.45,Math.sin(a)*.3);
+      parts.push(t);
+    }
+    return mergeGeometries(parts.map(g=>{const n=g.attributes.position.count;g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3).fill(1),3));return g;}),false);
+  })();
+  const jellyMat=new THREE.MeshBasicMaterial({vertexColors:true,color:new THREE.Color(1.3,1.7,1.8),transparent:true,opacity:.85});
+  const jellyData=[];
+  for(let i=0;i<16;i++)jellyData.push({x:rand(-140,160),z:rand(-160,240),y0:rand(-22,-4),ph:rand(0,60),s:rand(.7,1.6),tint:i%2});
+  const jellies=new THREE.InstancedMesh(jellyGeo,jellyMat,jellyData.length);
+  jellies.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  jellies.frustumCulled=false;
+  {const cc=new THREE.Color();
+   jellyData.forEach((j,i)=>{cc.setHex(j.tint?0x9fd8ff:0xc9a6ff);jellies.setColorAt(i,cc);});
+   jellies.instanceColor.needsUpdate=true;}
+  scene.add(jellies);
+
+  /* surface debris / kelp fronds against the ceiling */
+  const frond=new THREE.PlaneGeometry(1.7,.34,1,1);
+  frond.rotateX(-Math.PI/2+.22);
+  const frondMat=new THREE.MeshStandardMaterial({color:0x35543c,roughness:.9,side:THREE.DoubleSide,envMapIntensity:.3});
+  frondMat.onBeforeCompile=sh=>{
+    sh.uniforms.uTime=U_TIME;
+    sh.vertexShader=sh.vertexShader
+      .replace('#include <common>','#include <common>\nuniform float uTime;')
+      .replace('#include <begin_vertex>',`#include <begin_vertex>
+      #ifdef USE_INSTANCING
+        float fph=instanceMatrix[3][0]*.2+instanceMatrix[3][2]*.17;
+        transformed.x+=sin(uTime*.14+fph)*2.2;
+        transformed.z+=cos(uTime*.11+fph)*1.8;
+        transformed.y+=sin(uTime*.5+fph)*.12;
+      #endif`);
+  };
+  frondMat.customProgramCacheKey=()=>'frond-v1';
+  const frondN=130;
+  const fronds=new THREE.InstancedMesh(frond,frondMat,frondN);
+  fronds.frustumCulled=false;
+  {const d=new THREE.Object3D();
+   for(let i=0;i<frondN;i++){
+     d.position.set(rand(-320,320),rand(2.6,3.8),rand(-260,400));
+     d.rotation.set(rand(-.3,.3),rand(0,TAU),rand(-.2,.2));
+     d.scale.setScalar(rand(.6,1.7));d.updateMatrix();
+     fronds.setMatrixAt(i,d.matrix);
+   }
+   fronds.instanceMatrix.needsUpdate=true;}
+  scene.add(fronds);
+
+  /* marine snow — half hugs the seabed */
+  const snowN=1700,snowPos=new Float32Array(snowN*3),snowSeed=new Float32Array(snowN),snowSize=new Float32Array(snowN);
   for(let i=0;i<snowN;i++){
     const x=rand(-380,380),z=rand(-290,420);
-    snowPos[i*3]=x;snowPos[i*3+1]=clamp(heightAt(x,z)+rand(2,42),-80,2);snowPos[i*3+2]=z;
+    const h=heightAt(x,z);
+    snowPos[i*3]=x;
+    snowPos[i*3+1]=clamp(h+(i%2?rand(.4,3.6):rand(3,42)),-82,2);
+    snowPos[i*3+2]=z;
     snowSeed[i]=rand(0,100);snowSize[i]=rand(.5,1.6);
   }
   const snowGeo=new THREE.BufferGeometry();
@@ -2184,12 +2461,22 @@ function initEngine(world){
   const snow=new THREE.Points(snowGeo,new THREE.ShaderMaterial({vertexShader:SNOW_VERT,fragmentShader:SNOW_FRAG,uniforms:{uTime:U_TIME,uPx:U_PX},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
   snow.frustumCulled=false;snow.renderOrder=4;scene.add(snow);
 
-  const vents=world.vents,bubPer=26,bubN=vents.length*bubPer;
+  /* current trails around the diver */
+  const driftN=130,driftSeed=new Float32Array(driftN),driftPos=new Float32Array(driftN*3);
+  for(let i=0;i<driftN;i++)driftSeed[i]=rand(0,100);
+  const driftGeo=new THREE.BufferGeometry();
+  driftGeo.setAttribute('position',new THREE.BufferAttribute(driftPos,3));
+  driftGeo.setAttribute('aSeed',new THREE.BufferAttribute(driftSeed,1));
+  const drift=new THREE.Points(driftGeo,new THREE.ShaderMaterial({vertexShader:DRIFT_VERT,fragmentShader:DRIFT_FRAG,uniforms:{uTime:U_TIME,uPx:U_PX},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  drift.frustumCulled=false;drift.renderOrder=5;scene.add(drift);
+
+  /* bubble curtains */
+  const vents=world.vents,bubPer=24,bubN=vents.length*bubPer;
   const bPos=new Float32Array(bubN*3),bSeed=new Float32Array(bubN),bSize=new Float32Array(bubN),bRange=new Float32Array(bubN);
   let bi=0;
   for(const v of vents)for(let i=0;i<bubPer;i++){
     bPos[bi*3]=v[0]+rand(-.8,.8);bPos[bi*3+1]=v[1];bPos[bi*3+2]=v[2]+rand(-.8,.8);
-    bSeed[bi]=rand(0,100);bSize[bi]=rand(.6,1.6);bRange[bi]=WATER_Y-1-v[1];bi++;
+    bSeed[bi]=rand(0,100);bSize[bi]=rand(.6,1.6);bRange[bi]=Math.max(4,WATER_Y-1-v[1]);bi++;
   }
   const bubGeo=new THREE.BufferGeometry();
   bubGeo.setAttribute('position',new THREE.BufferAttribute(bPos,3));
@@ -2199,6 +2486,7 @@ function initEngine(world){
   const bubbles=new THREE.Points(bubGeo,new THREE.ShaderMaterial({vertexShader:BUBBLE_VERT,fragmentShader:BUBBLE_FRAG,uniforms:{uTime:U_TIME,uPx:U_PX},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
   bubbles.frustumCulled=false;bubbles.renderOrder=5;scene.add(bubbles);
 
+  /* god rays */
   const shaftGeos=[];
   const shaftSpots=[[0,-150],[58,-150],[155,-105],[0,230],[-175,15],[-35,45],[150,75],[0,60],[-90,-60],[80,-30],[0,320],[-240,-90],[230,-20],[0,262]];
   shaftSpots.forEach(([x,z])=>{
@@ -2234,12 +2522,10 @@ function initEngine(world){
   sc.updateProjectionMatrix();
   sun.shadow.bias=-.0004;sun.shadow.normalBias=.7;
   scene.add(sun);
-  const pointLights=[];
   world.lights.forEach(l=>{
-    const pl=new THREE.PointLight(l.color,l.int,l.dist,1.8);
-    pl.position.set(...l.pos);scene.add(pl);pointLights.push(pl);
+    const pl=new THREE.PointLight(l.color,l.int,l.dist,1.9);
+    pl.position.set(...l.pos);scene.add(pl);
   });
-  /* lamp-column downward pool of light (static, no rotation) */
   const spot=new THREE.SpotLight(0xffd9a0,260,180,.62,.7,1.5);
   spot.position.set(0,-21,262);
   spot.target.position.set(0,-50,240);
@@ -2268,7 +2554,7 @@ function initEngine(world){
   controls.addEventListener('end',()=>{interacting=false;clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(!S.reduced&&S.mode==='orbit')controls.autoRotate=true;},7000);});
   controls.update();
 
-  Object.assign(ENG,{renderer,scene,camera,composer,bloom,grade,fxaa,controls,sun,hemi,spot,pointLights,mats,terrainMat,meshes,terrain,kelp,fish,fishData,snow,bubbles,water,shafts,colliders:world.colliders,interiors:world.interiors,vents,kelpN,fishN:fishData.length,snowN,bubN,lifeMult:1,rebakeTimer:0,interacting:()=>interacting});
+  Object.assign(ENG,{renderer,scene,camera,composer,bloom,grade,fxaa,controls,sun,hemi,spot,mats,terrainMat,meshes,terrain,kelp,fish,fishData,fishBase,fishPelagic,mantas,mantaData,jellies,jellyData,fronds,frondN,snow,bubbles,drift,water,shafts,colliders:world.colliders,interiors:world.interiors,vents,kelpN,fishN:fishData.length,mantaN:mantaData.length,jellyN:jellyData.length,snowN,bubN,lifeMult:1,rebakeTimer:0,interacting:()=>interacting});
 
   function rebakeSoon(){clearTimeout(ENG.rebakeTimer);ENG.rebakeTimer=setTimeout(()=>{renderer.shadowMap.needsUpdate=true;},220);}
   ENG.rebakeSoon=rebakeSoon;
@@ -2292,10 +2578,15 @@ function initEngine(world){
   ENG.resize=resize;
   function applyLife(){
     const m=ENG.lifeMult*PARAMS.particles.value;
+    const up=ENG.lifeMult*PARAMS.upperLife.value;
     snow.geometry.setDrawRange(0,Math.floor(snowN*m));
     bubbles.geometry.setDrawRange(0,Math.floor(bubN*m));
+    drift.geometry.setDrawRange(0,Math.floor(driftN*m));
     kelp.count=Math.floor(kelpN*QUALITY[S.quality].kelp);
-    fish.count=Math.floor(ENG.fishN*ENG.lifeMult);
+    fish.count=Math.floor((ENG.fishBase+ENG.fishPelagic*PARAMS.upperLife.value)*ENG.lifeMult);
+    mantas.count=Math.max(1,Math.floor(ENG.mantaN*up));
+    jellies.count=Math.floor(ENG.jellyN*up);
+    fronds.count=Math.floor(ENG.frondN*up);
   }
   ENG.applyLife=applyLife;
   function setShadowSize(s){
@@ -2323,8 +2614,9 @@ function defineParams(){
     clarity:{label:'Water clarity',group:'WATER',min:0,max:1,step:.02,value:DEFAULTS.clarity,fmt:pct,apply:v=>{const d=lerp(.016,.005,v);U_FOGD.value=d;ENG.scene.fog.density=d;}},
     caustics:{label:'Caustic light',group:'WATER',min:0,max:2,step:.05,value:DEFAULTS.caustics,fmt:v=>v.toFixed(2),apply:v=>{U_CAUS.value=v;}},
     current:{label:'Current / sway',group:'WATER',min:0,max:.6,step:.02,value:DEFAULTS.current,fmt:pct,apply:v=>{U_CUR.value=v;}},
-    particles:{label:'Marine snow',group:'LIFE',min:.1,max:1,step:.05,value:DEFAULTS.particles,fmt:pct,apply:()=>ENG.applyLife()},
+    particles:{label:'Silt & bubbles',group:'LIFE',min:.1,max:1,step:.05,value:DEFAULTS.particles,fmt:pct,apply:()=>ENG.applyLife()},
     fishSpeed:{label:'Fish tempo',group:'LIFE',min:.2,max:2,step:.05,value:DEFAULTS.fishSpeed,fmt:v=>v.toFixed(2)+'×',apply:v=>{S.fishSpeed=v;}},
+    upperLife:{label:'Upper water life',group:'LIFE',min:0,max:1,step:.05,value:DEFAULTS.upperLife,fmt:pct,apply:()=>ENG.applyLife()},
     steer:{label:'Cursor steer strength',group:'NAVIGATION',min:.2,max:1.6,step:.05,value:DEFAULTS.steer,fmt:v=>v.toFixed(2)+'×',apply:v=>{S.steerStrength=v;}},
     glide:{label:'Glide pace',group:'NAVIGATION',min:.5,max:2,step:.05,value:DEFAULTS.glide,fmt:v=>v.toFixed(2)+'×',apply:()=>{}},
     fov:{label:'Field of view',group:'LENS',min:50,max:85,step:1,value:DEFAULTS.fov,fmt:v=>Math.round(v)+'°',apply:v=>{ENG.camera.fov=v;ENG.camera.updateProjectionMatrix();}}
@@ -2397,7 +2689,7 @@ function setBlueprint(on){
   S.blueprint=on;
   ['stone','metal','wood','fabric','coral','roof'].forEach(k=>{if(ENG.mats[k])ENG.mats[k].wireframe=on;});
   ENG.terrainMat.wireframe=on;
-  ENG.water.visible=!on;ENG.shafts.visible=!on;ENG.snow.visible=!on;
+  ENG.water.visible=!on;ENG.shafts.visible=!on;ENG.snow.visible=!on;ENG.drift.visible=!on;
   toast(on?'Blueprint survey':'Living water','Display');
 }
 function setCutaway(on){
@@ -2551,7 +2843,6 @@ function travelTo(id,quick=false){
     setTimeout(()=>{UI.fade.classList.remove('on');S.traveling=false;},quick?60:160);
   },quick?120:300);
 }
-/* glide into rooms */
 function glideTo(pos,look,dur=2.2){
   const to=new THREE.Vector3(...pos);
   const dx=look[0]-pos[0],dy=look[1]-pos[1],dz=look[2]-pos[2];
@@ -2596,7 +2887,6 @@ function stopTour(){
   clearTimeout(S.tour.timer);S.tour=null;
   $('#btnTour').classList.remove('on');$('#btnTour').textContent='▶ Tour';
 }
-/* beacons + room labels */
 const _bv=new THREE.Vector3(),_cd=new THREE.Vector3(),_to=new THREE.Vector3();
 function updateBeacons(){
   ENG.camera.getWorldDirection(_cd);
@@ -2692,7 +2982,6 @@ function updateHUD(dt){
     UI.depthMark.dataset.depth=depth.toFixed(0)+' m';
     const ci=Math.round(heading/45)%8;
     UI.compassHeading.textContent=String(Math.round(heading)%360).padStart(3,'0')+'° '+CARDINALS[ci];
-    /* current room detection */
     let inside=null;
     for(const r of roomsOf(S.district)){
       if(Math.hypot(cam.x-r.pos[0],cam.z-r.pos[2])<7&&Math.abs(cam.y-r.pos[1])<5){inside=r;break;}
@@ -2887,7 +3176,7 @@ function enterStart(){
 }
 function toggleZen(){S.zen=!S.zen;document.body.classList.toggle('zen',S.zen);}
 
-/* ---------------- input: cursor steer + drag + lock + touch ---------------- */
+/* ---------------- input ---------------- */
 function applyLook(dx,dy,sens){
   S.yaw-=dx*sens;
   S.pitch=clamp(S.pitch-dy*sens,-1.38,1.38);
@@ -2979,7 +3268,7 @@ for(const[id,flag]of[['btnAscend','ascend'],['btnDescend','descend'],['btnBoost'
   b?.addEventListener('pointerup',up);b?.addEventListener('pointercancel',up);b?.addEventListener('pointerleave',up);
 }
 
-/* ---------------- player / world update ---------------- */
+/* ---------------- player / collision ---------------- */
 const _fwd=new THREE.Vector3(),_right=new THREE.Vector3(),_up=new THREE.Vector3(0,1,0);
 function interiorAt(x,z){
   let best=null;
@@ -3046,25 +3335,38 @@ function updatePlayer(dt){
   S.vel.y=lerp(S.vel.y,vy*speed,k);
   S.vel.z=lerp(S.vel.z,vz*speed,k);
   S.pos.addScaledVector(S.vel,dt);
-  const r=.6;
+  /* rounded-corner collision: radial push + tangent slide, no snagging */
+  const r=.55;
   for(const b of ENG.colliders){
-    if(S.pos.y>b.y1+1.2||S.pos.y<b.y0-1.6)continue;
-    if(S.pos.x>b.x0-r&&S.pos.x<b.x1+r&&S.pos.z>b.z0-r&&S.pos.z<b.z1+r){
-      const dl=S.pos.x-(b.x0-r),dr=(b.x1+r)-S.pos.x,dn=S.pos.z-(b.z0-r),df=(b.z1+r)-S.pos.z;
+    if(S.pos.y>b.y1+.9||S.pos.y<b.y0-1.2)continue;
+    const cx=clamp(S.pos.x,b.x0,b.x1),cz=clamp(S.pos.z,b.z0,b.z1);
+    let dx=S.pos.x-cx,dz=S.pos.z-cz;
+    const d2=dx*dx+dz*dz;
+    if(d2>1e-8){
+      if(d2<r*r){
+        const d=Math.sqrt(d2),nx=dx/d,nz=dz/d;
+        S.pos.x=cx+nx*r;S.pos.z=cz+nz*r;
+        const vn=S.vel.x*nx+S.vel.z*nz;
+        if(vn<0){S.vel.x-=vn*nx;S.vel.z-=vn*nz;}
+      }
+    }else if(S.pos.x>b.x0&&S.pos.x<b.x1&&S.pos.z>b.z0&&S.pos.z<b.z1){
+      const dl=S.pos.x-b.x0,dr=b.x1-S.pos.x,dn=S.pos.z-b.z0,df=b.z1-S.pos.z;
       const m=Math.min(dl,dr,dn,df);
-      if(m===dl)S.pos.x=b.x0-r;else if(m===dr)S.pos.x=b.x1+r;
-      else if(m===dn)S.pos.z=b.z0-r;else S.pos.z=b.z1+r;
+      if(m===dl){S.pos.x=b.x0-r;S.vel.x=Math.min(S.vel.x,0);}
+      else if(m===dr){S.pos.x=b.x1+r;S.vel.x=Math.max(S.vel.x,0);}
+      else if(m===dn){S.pos.z=b.z0-r;S.vel.z=Math.min(S.vel.z,0);}
+      else{S.pos.z=b.z1+r;S.vel.z=Math.max(S.vel.z,0);}
     }
   }
   S.pos.x=clamp(S.pos.x,-380,380);S.pos.z=clamp(S.pos.z,-290,420);
   const room=interiorAt(S.pos.x,S.pos.z);
-  let ceil=WATER_Y-1.2,floor=groundAt(S.pos.x,S.pos.z)+1.7;
+  let ceil=WATER_Y-1.2,floor=groundAt(S.pos.x,S.pos.z)+1.6;
   if(room&&S.pos.y<room.ceil+3){
     floor=Math.max(floor,room.floor+1.5);
     if(!S.cutaway)ceil=Math.min(ceil,room.ceil-.4);
   }
-  if(S.pos.y>ceil){S.pos.y=ceil;if(S.vel.y>0)S.vel.y*=-.4;}
-  if(S.pos.y<floor){S.pos.y=floor;if(S.vel.y<0)S.vel.y*=-.15;}
+  if(S.pos.y>ceil){S.pos.y=ceil;if(S.vel.y>0)S.vel.y*=-.35;}
+  if(S.pos.y<floor){S.pos.y=floor;if(S.vel.y<0)S.vel.y*=-.12;}
   applyCamera();
   const d=nearestDistrict(S.pos.x,S.pos.z);
   if(d.id!==S.district)setDistrict(d,true);
@@ -3094,6 +3396,38 @@ function updateFish(t){
     fish.setMatrixAt(i,_fd.matrix);
   }
   fish.instanceMatrix.needsUpdate=true;
+}
+function updateMantas(t){
+  const m=ENG.mantas;
+  for(let i=0;i<m.count;i++){
+    const d=ENG.mantaData[i];
+    const a=d.a0+t*d.sp;
+    const x=d.cx+Math.cos(a)*d.r,z=d.cz+Math.sin(a)*d.r;
+    const y=d.y+Math.sin(t*.3+d.ph)*2.4;
+    _fp.set(x,y,z);
+    const a2=a+.1*Math.sign(d.sp);
+    _fn.set(d.cx+Math.cos(a2)*d.r,y+Math.cos(t*.3+d.ph)*.3,d.cz+Math.sin(a2)*d.r);
+    _fd.position.copy(_fp);_fd.lookAt(_fn);
+    _fd.rotateZ(Math.sin(t*.6+d.ph)*.28);
+    _fd.scale.setScalar(d.s);_fd.updateMatrix();
+    m.setMatrixAt(i,_fd.matrix);
+  }
+  m.instanceMatrix.needsUpdate=true;
+}
+function updateJellies(t){
+  const j=ENG.jellies;
+  for(let i=0;i<j.count;i++){
+    const d=ENG.jellyData[i];
+    const rise=(t*.35+d.ph)%26;
+    const y=clamp(d.y0+rise,-24,1.5);
+    const pulse=Math.sin(t*1.6+d.ph);
+    _fd.position.set(d.x+Math.sin(t*.2+d.ph)*2,y,d.z+Math.cos(t*.17+d.ph)*2);
+    _fd.rotation.set(0,t*.1+d.ph,0);
+    _fd.scale.set(d.s*(1-pulse*.12),d.s*(1+pulse*.18),d.s*(1-pulse*.12));
+    _fd.updateMatrix();
+    j.setMatrixAt(i,_fd.matrix);
+  }
+  j.instanceMatrix.needsUpdate=true;
 }
 
 /* ---------------- loop ---------------- */
@@ -3127,9 +3461,9 @@ function tick(now){
   else if(S.started&&!S.paused&&!S.traveling)updatePlayer(dt);
   else if(S.mode==='dive')applyCamera();
   updateFish(S.time);
-  /* lamp-column flicker */
-  const fl=.9+Math.sin(S.time*3.1)*.06+Math.sin(S.time*7.3)*.03;
-  ENG.spot.intensity=260*fl;
+  updateMantas(S.time);
+  updateJellies(S.time);
+  ENG.spot.intensity=260*(.9+Math.sin(S.time*3.1)*.06+Math.sin(S.time*7.3)*.03);
   const sweep=Math.floor(S.time/4);
   if(sweep!==lastSweep){lastSweep=sweep;if(S.started&&!S.paused)ping();}
   ENG.renderer.info.reset();
@@ -3192,7 +3526,7 @@ async function boot(){
     UI.bootStatus.textContent='Ready to dive';
     $('#startInfo').textContent='WebGL2 · '+QUALITY[S.quality].name+(S.auto?' (auto)':'')+' · '+Math.round(world.B.tris/1000)+'k triangles · '+ROOMS.length+' rooms';
     $('#startMode').textContent='WEBGL2 · '+(S.auto?'ADAPTIVE':QUALITY[S.quality].name);
-    $('#sceneScale').textContent='1 scene unit = 1 m. Sabha hall 53×41 m on a 3.9 m jagati; Mahamandira shikhara 36 m above a 40 m jagati; Antahpura palace 48×48 m with eight rooms; city footprint ≈700×640 m; water surface at +4 m, floors −34 to −50 m. Surveyed Dwarka remains are shallower (≈3–12 m) and smaller.';
+    $('#sceneScale').textContent='1 scene unit = 1 m. Sabha hall 53×41 m on a 3.9 m jagati; Mahamandira shikhara 36 m; Antahpura palace 48×48 m with eight rooms; city footprint ≈700×640 m; water surface at +4 m, floors −34 to −50 m. Every prop is seated 0.3–0.6 m into its plinth or the seabed. Surveyed Dwarka remains are shallower (≈3–12 m) and smaller.';
     UI.mode.textContent='ORBIT';
     setDistrict(districtById('harbor'),false);
     buildRoomDock();
