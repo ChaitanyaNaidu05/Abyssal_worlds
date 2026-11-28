@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>WebGPU probe</title>
+<style>body{background:#061018;color:#9fe;font:14px monospace;padding:20px}pre{white-space:pre-wrap}</style>
+</head><body>
+<canvas id="c" width="320" height="200"></canvas>
+<pre id="log">probing…</pre>
+<script>
+const log = (s) => { document.getElementById('log').textContent += "\n" + s; };
+(async () => {
+  log("secure=" + window.isSecureContext + " gpu=" + !!navigator.gpu + " ua=" + navigator.userAgent);
+  if (!navigator.gpu) { log("NO navigator.gpu"); return; }
+  try {
+    const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+    if (!adapter) { log("NO adapter"); return; }
+    const info = adapter.info || {};
+    log("adapter OK "+JSON.stringify({vendor:info.vendor, architecture:info.architecture, device:info.device, description:info.description}));
+    log("features="+[...adapter.features].join(","));
+    const device = await adapter.requestDevice();
+    log("device OK");
+    device.addEventListener("uncapturederror", e => log("UNCAPTURED: "+e.error.message));
+    const ctx = document.getElementById("c").getContext("webgpu");
+    const format = navigator.gpu.getPreferredCanvasFormat();
+    ctx.configure({ device, format, alphaMode: "opaque" });
+    const mod = device.createShaderModule({ code: `
+      @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+        var p = array<vec2f, 3>(vec2f(0.0, 0.65), vec2f(-0.6, -0.55), vec2f(0.6, -0.55));
+        return vec4f(p[i], 0.0, 1.0);
+      }
+      @fragment fn fs() -> @location(0) vec4f { return vec4f(0.95, 0.72, 0.3, 1.0); }
+    `});
+    const errs = await mod.getCompilationInfo();
+    log("wgsl messages: " + errs.messages.map(m => m.type + ":" + m.message).join(" | "));
+    const pipe = await device.createRenderPipelineAsync({
+      layout: "auto",
+      vertex: { module: mod, entryPoint: "vs" },
+      fragment: { module: mod, entryPoint: "fs", targets: [{ format }] },
+      primitive: { topology: "triangle-list" },
+    });
+    log("pipeline OK");
+    function frame() {
+      const enc = device.createCommandEncoder();
+      const pass = enc.beginRenderPass({ colorAttachments: [{ view: ctx.getCurrentTexture().createView(), clearValue: { r: 0.01, g: 0.06, b: 0.09, a: 1 }, loadOp: "clear", storeOp: "store" }] });
+      pass.setPipeline(pipe); pass.draw(3); pass.end();
+      device.queue.submit([enc.finish()]);
+      requestAnimationFrame(frame);
+    }
+    frame();
+    log("render loop running");
+  } catch (e) { log("ERROR " + (e && e.stack || e)); }
+})();
+</script>
+</body></html>

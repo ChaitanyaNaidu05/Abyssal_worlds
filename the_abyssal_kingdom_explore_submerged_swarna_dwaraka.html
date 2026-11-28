@@ -1,0 +1,2635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Abyssal Kingdom — Explore Submerged Swarna-Dwaraka</title>
+<style>
+  :root {
+    --bg: #020b14;
+    --glass: rgba(4, 20, 32, 0.66);
+    --glass-strong: rgba(3, 14, 24, 0.88);
+    --border: rgba(120, 224, 232, 0.24);
+    --border-gold: rgba(230, 192, 118, 0.42);
+    --text: #eaf6f8;
+    --muted: #8cb8c5;
+    --gold: #e6c076;
+    --cyan: #66e8e8;
+    --magenta: #d46cff;
+    --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans);
+    user-select: none; -webkit-user-select: none;
+  }
+
+  #glCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    cursor: grab; transition: filter 0.7s ease;
+  }
+  #glCanvas.menu-blur { filter: blur(5px) brightness(0.82); }
+  #glCanvas.dragging { cursor: grabbing; }
+  #glCanvas.locked { cursor: none; }
+
+  .vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2;
+    background: radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(1, 9, 17, 0.62) 100%);
+  }
+
+  /* Subtle center reticle when swimming in first-person */
+  #reticle {
+    position: fixed; left: 50%; top: 50%; width: 10px; height: 10px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%; border: 1px solid rgba(102, 232, 232, 0.45);
+    pointer-events: none; z-index: 6; opacity: 0; transition: opacity 0.4s;
+  }
+  #reticle.visible { opacity: 0.7; }
+
+  /* Start / Pause Menu (Abyssal Garden inspired live-blurred overlay) */
+  #startMenu {
+    position: fixed; inset: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 44%, rgba(3, 22, 34, 0.35), rgba(1, 8, 15, 0.78));
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+  }
+  #startMenu.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  .menu-card {
+    width: min(560px, calc(100vw - 32px));
+    background: rgba(3, 16, 28, 0.72);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-gold);
+    border-radius: 14px;
+    padding: 34px 32px 28px;
+    text-align: center;
+    box-shadow: 0 28px 70px rgba(0,0,0,0.68), inset 0 1px 0 rgba(230,192,118,0.18);
+  }
+  .menu-eyebrow {
+    font-size: 0.7rem; letter-spacing: 0.38em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 10px;
+  }
+  .menu-title {
+    font-family: var(--serif); font-size: clamp(1.9rem, 4.4vw, 3.0rem);
+    font-weight: 400; letter-spacing: 0.14em; color: #f4fbfc;
+    text-shadow: 0 4px 24px rgba(102, 232, 232, 0.25);
+  }
+  .menu-sub {
+    font-family: var(--serif); font-style: italic; font-size: 1.02rem;
+    color: var(--muted); margin-top: 8px; margin-bottom: 22px;
+  }
+
+  .dive-btn {
+    background: linear-gradient(135deg, rgba(18, 92, 112, 0.9), rgba(12, 58, 78, 0.95));
+    border: 1px solid var(--cyan);
+    color: #f4fbfc;
+    font-family: var(--serif); font-size: 1.05rem; letter-spacing: 0.22em;
+    text-transform: uppercase; padding: 13px 38px; border-radius: 999px;
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.25s, border-color 0.25s;
+    box-shadow: 0 0 26px rgba(102, 232, 232, 0.28);
+  }
+  .dive-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+    box-shadow: 0 0 34px rgba(230, 192, 118, 0.38);
+  }
+
+  .controls-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 14px;
+    margin: 22px 0 18px; text-align: left;
+    background: rgba(2, 11, 20, 0.55); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 16px; font-size: 0.78rem; color: #cbe3ea;
+  }
+  .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kbd {
+    font-size: 0.68rem; letter-spacing: 0.06em; padding: 2px 7px;
+    border-radius: 4px; background: rgba(102, 232, 232, 0.12);
+    border: 1px solid rgba(102, 232, 232, 0.28); color: var(--cyan);
+    white-space: nowrap;
+  }
+
+  .quality-row {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  }
+  .q-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+    padding: 4px 12px; border-radius: 999px; cursor: pointer;
+    font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .q-btn.active, .q-btn:hover {
+    border-color: var(--gold); color: var(--gold); background: rgba(230, 192, 118, 0.12);
+  }
+
+  /* Main Exploration HUD */
+  #hud {
+    position: fixed; inset: 0; z-index: 10; pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  #hud.zen-hidden { opacity: 0; }
+
+  .top-bar {
+    position: absolute; top: 18px; left: 20px; right: 20px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+  }
+  .brand-mark { pointer-events: auto; display: flex; flex-direction: column; gap: 4px; }
+  .brand-title {
+    font-family: var(--serif); font-size: 1.02rem; letter-spacing: 0.2em;
+    color: #f0f9fa; text-transform: uppercase; text-shadow: 0 2px 12px rgba(0,0,0,0.75);
+  }
+  .telemetry {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 0.71rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  }
+  .dot-live {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+  .val-gold { color: var(--gold); font-variant-numeric: tabular-nums; }
+
+  .controls-group { pointer-events: auto; display: flex; align-items: center; gap: 7px; }
+  .hud-btn {
+    background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border); color: var(--text); border-radius: 999px;
+    padding: 7px 12px; font-size: 0.71rem; letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.22s ease;
+  }
+  .hud-btn:hover { border-color: var(--border-gold); color: var(--gold); background: rgba(7, 30, 46, 0.85); }
+  .hud-btn.active { border-color: var(--cyan); color: var(--cyan); }
+  .hud-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+
+  /* District Arrival Banner */
+  #districtToast {
+    position: absolute; top: 76px; left: 50%; transform: translateX(-50%) translateY(-8px);
+    background: rgba(3, 18, 29, 0.72); backdrop-filter: blur(10px);
+    border: 1px solid var(--border-gold); border-radius: 999px;
+    padding: 6px 20px; font-family: var(--serif); font-size: 0.88rem;
+    letter-spacing: 0.14em; color: var(--gold); text-transform: uppercase;
+    opacity: 0; transition: opacity 0.45s, transform 0.45s; pointer-events: none;
+  }
+  #districtToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Live Mini-Radar Compass (Bottom-Left) */
+  #radarWrap {
+    position: absolute; bottom: 20px; left: 20px; pointer-events: auto;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+  }
+  #radarCanvas {
+    width: 118px; height: 118px; border-radius: 50%;
+    background: rgba(2, 14, 24, 0.72);
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(102, 232, 232, 0.08);
+    cursor: pointer;
+  }
+  .radar-caption {
+    font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--muted); text-shadow: 0 1px 6px rgba(0,0,0,0.8);
+  }
+
+  /* 3D Projected Landmark Beacons */
+  #beaconsLayer { position: fixed; inset: 0; z-index: 8; pointer-events: none; transition: opacity 0.4s; }
+  #beaconsLayer.zen-hidden { opacity: 0; }
+  .beacon {
+    position: absolute; transform: translate(-50%, -50%);
+    pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 7px;
+  }
+  .beacon-ring {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 1px solid rgba(230, 192, 118, 0.72);
+    background: rgba(3, 20, 32, 0.48);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; transition: transform 0.25s, border-color 0.25s;
+  }
+  .beacon-ring::after {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold); box-shadow: 0 0 9px var(--gold);
+  }
+  .beacon-ring::before {
+    content: ""; position: absolute; inset: -5px; border-radius: 50%;
+    border: 1px solid rgba(102, 232, 232, 0.36); animation: bPulse 3s ease-out infinite;
+  }
+  @keyframes bPulse { 0% { transform: scale(0.8); opacity: 0.75; } 100% { transform: scale(1.6); opacity: 0; } }
+  .beacon-label {
+    background: var(--glass); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); padding: 4px 9px; border-radius: 4px;
+    font-family: var(--serif); font-size: 0.74rem; letter-spacing: 0.06em;
+    color: var(--text); white-space: nowrap;
+    opacity: 0; transform: translateX(-4px); transition: opacity 0.22s, transform 0.22s;
+    pointer-events: none;
+  }
+  .beacon:hover .beacon-ring { transform: scale(1.18); border-color: var(--cyan); }
+  .beacon:hover .beacon-label { opacity: 1; transform: translateX(0); border-color: var(--border-gold); }
+
+  /* Discovery Lore Drawer */
+  #lorePanel {
+    position: absolute; right: 20px; top: 50%;
+    transform: translateY(-50%) translateX(24px);
+    width: min(370px, calc(100vw - 28px)); max-height: calc(100vh - 150px);
+    overflow-y: auto; background: var(--glass-strong);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-gold); border-radius: 10px;
+    padding: 20px 20px 18px; pointer-events: none; opacity: 0;
+    transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
+  }
+  #lorePanel.open { opacity: 1; transform: translateY(-50%) translateX(0); pointer-events: auto; }
+  .lore-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .lore-tag { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cyan); margin-bottom: 3px; }
+  .lore-title { font-family: var(--serif); font-size: 1.28rem; font-weight: 400; color: #f6fbfc; line-height: 1.25; }
+  .lore-close {
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+    width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 1rem; flex-shrink: 0;
+  }
+  .lore-close:hover { color: var(--gold); border-color: var(--gold); }
+  .lore-meta {
+    display: flex; gap: 12px; font-size: 0.7rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted); padding-bottom: 9px;
+    margin-bottom: 11px; border-bottom: 1px solid rgba(120, 224, 232, 0.14);
+  }
+  .lore-quote {
+    margin: 0 0 12px; padding: 9px 11px; border-left: 2px solid var(--gold);
+    background: rgba(230, 192, 118, 0.06); font-family: var(--serif);
+    font-style: italic; font-size: 0.86rem; color: var(--gold); line-height: 1.45;
+  }
+  .lore-body { font-size: 0.85rem; line-height: 1.6; color: #d6eaee; margin-bottom: 12px; }
+  .lore-history {
+    background: rgba(102, 232, 232, 0.06); border: 1px solid rgba(102, 232, 232, 0.18);
+    border-radius: 6px; padding: 9px 11px; font-size: 0.77rem; line-height: 1.5; color: #b5d8e0;
+  }
+  .lore-history strong {
+    display: block; font-size: 0.65rem; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--cyan); margin-bottom: 3px;
+  }
+
+  /* Bottom District Fast-Travel Bar */
+  .bottom-dock {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 7px;
+  }
+  .waypoints {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--glass); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px;
+  }
+  .wp-btn {
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    font-family: var(--serif); font-size: 0.74rem; letter-spacing: 0.06em;
+    padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    transition: all 0.22s; white-space: nowrap;
+  }
+  .wp-btn:hover { color: var(--gold); border-color: var(--border-gold); }
+  .wp-btn.active {
+    background: rgba(230, 192, 118, 0.16); border-color: var(--gold); color: var(--gold);
+  }
+  .swim-hint {
+    font-size: 0.67rem; letter-spacing: 0.13em; text-transform: uppercase;
+    color: rgba(190, 224, 232, 0.72); text-shadow: 0 2px 8px rgba(0,0,0,0.75);
+  }
+
+  /* Mobile / Touch On-Screen Swim Pad */
+  #touchPad {
+    display: none; position: absolute; bottom: 78px; right: 16px;
+    pointer-events: auto; gap: 6px; flex-direction: column; align-items: center;
+  }
+  .pad-row { display: flex; gap: 6px; }
+  .pad-btn {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--glass); border: 1px solid var(--border);
+    color: var(--text); font-size: 0.85rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pad-btn:active { background: rgba(102, 232, 232, 0.26); border-color: var(--cyan); }
+
+  #zenRestore {
+    position: fixed; top: 18px; right: 20px; z-index: 15;
+    opacity: 0; pointer-events: none; transition: opacity 0.35s;
+  }
+  #zenRestore.visible { opacity: 0.82; pointer-events: auto; }
+
+  #fallbackError {
+    display: none; position: fixed; inset: 0; z-index: 60;
+    background: #020b14; color: #eaf6f8; align-items: center; justify-content: center;
+    text-align: center; padding: 2rem; font-family: var(--serif);
+  }
+
+  @media (max-width: 900px) {
+    #districtToast { top: 108px; font-size: 0.72rem; padding: 5px 14px; max-width: calc(100vw - 24px); text-align: center; }
+    .wp-btn span.wp-name { display: none; }
+    .wp-btn { padding: 5px 9px; }
+    .swim-hint { display: none; }
+    #radarCanvas { width: 88px; height: 88px; }
+    #radarWrap { bottom: 72px; left: 12px; }
+    .hud-btn span.btn-label { display: none; }
+    #touchPad { display: flex; }
+    .controls-grid { grid-template-columns: 1fr; }
+    #lorePanel {
+      left: 12px; right: 12px; top: auto; bottom: 72px; width: auto;
+      max-height: 46vh; transform: translateY(20px);
+    }
+    #lorePanel.open { transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="glCanvas" class="menu-blur" aria-label="Interactive first-person 3D underwater exploration of submerged Swarna-Dwaraka"></canvas>
+<div class="vignette"></div>
+<div id="reticle"></div>
+
+<!-- Start / Pause Menu -->
+<div id="startMenu">
+  <div class="menu-card">
+    <div class="menu-eyebrow">Arabian Sea &middot; Open-World Underwater Exploration</div>
+    <h1 class="menu-title">THE ABYSSAL KINGDOM</h1>
+    <div class="menu-sub">Swim freely across the sunken districts of Swarna-Dwaraka</div>
+    <button class="dive-btn" id="btnDiveIn">Dive In</button>
+
+    <div class="controls-grid">
+      <div class="ctrl-row"><span>Swim / Strafe</span><span class="kbd">W A S D / Arrows</span></div>
+      <div class="ctrl-row"><span>Look Around</span><span class="kbd">Mouse / Drag</span></div>
+      <div class="ctrl-row"><span>Ascend / Descend</span><span class="kbd">Space / C</span></div>
+      <div class="ctrl-row"><span>Fast Swim</span><span class="kbd">Shift</span></div>
+      <div class="ctrl-row"><span>Fast-Travel District</span><span class="kbd">Keys 1 &ndash; 6</span></div>
+      <div class="ctrl-row"><span>Menu / Reset</span><span class="kbd">Esc / R</span></div>
+    </div>
+
+    <div class="quality-row">
+      <span>Detail:</span>
+      <button class="q-btn" data-q="low">Low</button>
+      <button class="q-btn active" data-q="med">Medium</button>
+      <button class="q-btn" data-q="high">High</button>
+    </div>
+  </div>
+</div>
+
+<div id="beaconsLayer"></div>
+
+<div id="hud">
+  <div class="top-bar">
+    <div class="brand-mark">
+      <div class="brand-title">Swarna-Dwaraka</div>
+      <div class="telemetry">
+        <span class="dot-live"></span>
+        <span>Depth <strong class="val-gold" id="depthVal">28.0 m</strong></span>
+        <span>&middot;</span>
+        <span id="districtVal">Outer Maritime Harbor</span>
+        <span>&middot;</span>
+        <span id="coordVal">0, 82</span>
+      </div>
+    </div>
+
+    <div class="controls-group">
+      <button class="hud-btn" id="btnAudio" title="Toggle Ocean Soundscape & Whale Calls (M)">
+        <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path id="audioWave" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" opacity="0.35"/></svg>
+        <span class="btn-label">Sound</span>
+      </button>
+      <button class="hud-btn" id="btnReset" title="Return to Harbor Entrance (R)">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span class="btn-label">Reset</span>
+      </button>
+      <button class="hud-btn" id="btnZen" title="Cinema Mode / Hide HUD (H)">
+        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="btn-label">Cinema</span>
+      </button>
+      <button class="hud-btn" id="btnMenu" title="Controls & Quality Menu (Esc)">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        <span class="btn-label">Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="districtToast">Entering District</div>
+
+  <div id="radarWrap">
+    <canvas id="radarCanvas" width="236" height="236" title="Live City Radar (N = Temple Quarter)"></canvas>
+    <div class="radar-caption">Sonar Map &middot; 300m</div>
+  </div>
+
+  <aside id="lorePanel" aria-live="polite">
+    <div class="lore-head">
+      <div>
+        <div class="lore-tag" id="loreTag">District</div>
+        <h2 class="lore-title" id="loreTitle">Title</h2>
+      </div>
+      <button class="lore-close" id="loreClose" aria-label="Close lore">&times;</button>
+    </div>
+    <div class="lore-meta">
+      <span id="loreDepth">Depth 34m</span>
+      <span>&middot;</span>
+      <span id="loreEra">Sunken District</span>
+    </div>
+    <blockquote class="lore-quote" id="loreQuote"></blockquote>
+    <p class="lore-body" id="loreBody"></p>
+    <div class="lore-history">
+      <strong>Archaeological Context</strong>
+      <span id="loreHistory"></span>
+    </div>
+  </aside>
+
+  <!-- Touch Swim Controls for Mobile -->
+  <div id="touchPad">
+    <div class="pad-row">
+      <button class="pad-btn" data-key="Space" aria-label="Ascend">&#9650;</button>
+      <button class="pad-btn" data-key="KeyW" aria-label="Swim Forward">W</button>
+      <button class="pad-btn" data-key="KeyC" aria-label="Descend">&#9660;</button>
+    </div>
+    <div class="pad-row">
+      <button class="pad-btn" data-key="KeyA" aria-label="Swim Left">A</button>
+      <button class="pad-btn" data-key="KeyS" aria-label="Swim Back">S</button>
+      <button class="pad-btn" data-key="KeyD" aria-label="Swim Right">D</button>
+    </div>
+  </div>
+
+  <div class="bottom-dock">
+    <nav class="waypoints" id="waypointNav" aria-label="Swarna-Dwaraka Districts"></nav>
+    <div class="swim-hint">WASD Swim &middot; Drag / Mouse Look &middot; Space / C Depth &middot; Click Glyphs</div>
+  </div>
+</div>
+
+<button class="hud-btn" id="zenRestore">Show HUD</button>
+
+<div id="fallbackError">
+  <div>
+    <h2>WebGL Context Unavailable</h2>
+    <p style="margin-top:0.8rem;color:#8cb8c5;">Your browser could not initialize WebGL rendering.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. EXPANSIVE 6-DISTRICT SWARNA-DWARAKA WORLD REGISTRY (300m x 300m Map)
+  // =========================================================================
+  const DISTRICTS = [
+    {
+      id: 'harbor',
+      num: 'I',
+      short: 'Harbor & Wreck',
+      name: 'Maritime Harbor & Sunken Trade Galley',
+      tag: 'District I · Historical Inspiration',
+      depth: '29.4 m',
+      era: 'Outer Sea-Wall & Jetty',
+      pos: [14, 4.5, 76],
+      beaconPos: [14, 11.5, 76],
+      spawnPos: [0, 11.0, 99],
+      spawnYaw: -0.22,
+      spawnPitch: -0.16,
+      color: '#66e8e8',
+      quote: '“Beside the basalt bastions and three-holed stone anchors rests the ribbed hull of a spice-ship that never cleared the reef.”',
+      body: 'The southern sea-gate opens onto Swarna-Dwaraka’s fortified outer harbor. Swim past semicircular basalt jetties, mooring bollards, and massive triangular stone anchors to inspect a tilted ancient wooden trade galley whose broken masts and exposed hull ribs shelter schooling fish.',
+      history: 'Inspired by real marine archaeology off Dwarka, Gujarat (S.R. Rao, ASI & NIO): submerged semicircular/rectangular stone jetty blocks and triangular composite stone anchors carved of basalt, sandstone, and limestone.'
+    },
+    {
+      id: 'bazaar',
+      num: 'II',
+      short: 'Sunken Bazaar',
+      name: 'The Sunken Bazaar & Courtyard Quarter',
+      tag: 'District II · Mythological City',
+      depth: '33.2 m',
+      era: 'Merchant Colonnades & Havelis',
+      pos: [-42, 6.0, 28],
+      beaconPos: [-42, 13.5, 28],
+      spawnPos: [-34, 9.6, 44],
+      spawnYaw: 0.42,
+      spawnPitch: -0.14,
+      color: '#e6c076',
+      quote: '“Along these colonnaded lanes, pearl-divers and astronomers once traded beneath carved sandstone awnings.”',
+      body: 'West of the ceremonial boulevard stretches an entire submerged urban quarter of multi-story stone courtyard residences (havelis), arched bazaar stalls, fallen fluted lintels, and a central octagonal market well now reclaimed by swaying emerald kelp.',
+      history: 'While ancient Sanskrit epics describe Dwaraka as a vast planned coastal city with broad avenues, markets, and residential quarters, this submerged urban district is an original architectural reimagining.'
+    },
+    {
+      id: 'palace',
+      num: 'III',
+      short: 'Royal Palace',
+      name: 'The Rajmahal — Royal Palace Terraces',
+      tag: 'District III · Mythological Citadel',
+      depth: '32.0 m',
+      era: 'Terraced Sabha & Throne Court',
+      pos: [52, 9.5, 6],
+      beaconPos: [52, 18.5, 6],
+      spawnPos: [24, 14.5, 28],
+      spawnYaw: -0.92,
+      spawnPitch: -0.10,
+      color: '#f0c878',
+      quote: '“Broad stepped terraces rise toward the pillared Sabha hall where the sea-kings once convened beneath gilded ceilings.”',
+      body: 'Occupying the eastern plateau, the Rajmahal is a monumental secular palace complex featuring multi-tiered stone plinths, twin pillared audience halls, cantilevered stone balconies, an arched royal viaduct, and an illuminated sunken throne pavilion.',
+      history: 'Blends classical West Indian royal pavilion proportions (Sabha-Mandapas, stepped plinths, and carved brackets) into a sprawling explorable palace precinct.'
+    },
+    {
+      id: 'temple',
+      num: 'IV',
+      short: 'Great Shikhara',
+      name: 'The Mahamandira & Sacred Precinct',
+      tag: 'District IV · Central Sanctum',
+      depth: '36.8 m',
+      era: 'Grand Shikhara & Kirti-Torana',
+      pos: [0, 15.0, -28],
+      beaconPos: [0, 24.5, -28],
+      spawnPos: [14, 13.5, 4],
+      spawnYaw: 0.42,
+      spawnPitch: 0.04,
+      color: '#ffd984',
+      quote: '“When the ocean rose over the golden spires, the central sanctum did not perish—it became a lantern for the abyss.”',
+      body: 'At the heart of the sunken capital stands the towering 20-tier curvilinear Great Shikhara ringed by nested urushringa turrets, fronted by the pillared Ranga-Mandapa and framed by the monumental Kirti-Torana victory gateway.',
+      history: 'Draws directly on West Indian Maru-Gurjara / Nagara temple geometry—curvilinear rekha-prasada shikharas, fluted amalakas, and freestanding kirti-torana arches.'
+    },
+    {
+      id: 'kunda',
+      num: 'V',
+      short: 'Sunken Kunda',
+      name: 'The Sunken Kunda & Stepwell Terrace',
+      tag: 'District V · Sacred Reservoir',
+      depth: '40.5 m',
+      era: 'Geometric Stepped Basin',
+      pos: [-46, 2.5, -22],
+      beaconPos: [-46, 10.5, -22],
+      spawnPos: [-28, 12.0, -6],
+      spawnYaw: 0.85,
+      spawnPitch: -0.22,
+      color: '#5ce8e2',
+      quote: '“Pyramidal stairs descend into a luminous spring where bioluminescent lotuses bloom in eternal twilight.”',
+      body: 'Carved deep into the western sacred terrace, concentric geometric stone staircases descend toward a glowing aquamarine crystal basin flanked by four corner shrine pavilions and lush coral-draped ledges.',
+      history: 'Inspired by Gujarat’s stepped temple reservoirs (such as the Surya Kund at Modhera and Rani ki Vav), reimagined as a deep-sea sanctuary.'
+    },
+    {
+      id: 'grotto',
+      num: 'VI',
+      short: 'Abyssal Garden',
+      name: 'The Abyssal Garden & Violet Coral Grotto',
+      tag: 'District VI · Bioluminescent Wilds',
+      depth: '43.2 m',
+      era: 'Kelp Forests & Natural Sea-Arches',
+      pos: [-56, 5.5, -68],
+      beaconPos: [-56, 15.5, -68],
+      spawnPos: [-36, 12.8, -46],
+      spawnYaw: 0.72,
+      spawnPitch: -0.18,
+      color: '#d46cff',
+      quote: '“Beyond the northern sea-wall, ancient stone surrenders completely to towering kelp cathedrals, violet corals, and gliding mantas.”',
+      body: 'Where the ruined northern observatory meets the deep canyon, natural carved rock arches frame a dreamy abyssal garden: dense swaying kelp forests sparkling with golden motes, glowing magenta-violet coral beds, barrel sponges, and giant manta rays circling overhead.',
+      history: 'An environmental tribute to deep-ocean bioluminescent ecosystems and the Abyssal Garden aesthetic—contrasting untamed marine wilderness with Dwaraka’s sunken masonry.'
+    }
+  ];
+
+  // =========================================================================
+  // 2. 3D MATH & DETERMINISTIC PROCEDURAL NOISE
+  // =========================================================================
+  const V3 = {
+    sub: (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]],
+    add: (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]],
+    scale: (a, s) => [a[0]*s, a[1]*s, a[2]*s],
+    dot: (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2],
+    cross: (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]],
+    len: (a) => Math.hypot(a[0], a[1], a[2]),
+    norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; },
+    lerp: (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]
+  };
+
+  const M4 = {
+    perspective: (fovRad, aspect, near, far) => {
+      const f = 1.0 / Math.tan(fovRad / 2);
+      const nf = 1 / (near - far);
+      const out = new Float32Array(16);
+      out[0] = f / aspect; out[5] = f;
+      out[10] = (far + near) * nf; out[11] = -1;
+      out[14] = (2 * far * near) * nf;
+      return out;
+    },
+    lookAt: (eye, target, up) => {
+      const z = V3.norm(V3.sub(eye, target));
+      const x = V3.norm(V3.cross(up, z));
+      const y = V3.cross(z, x);
+      const out = new Float32Array(16);
+      out[0]=x[0]; out[1]=y[0]; out[2]=z[0]; out[3]=0;
+      out[4]=x[1]; out[5]=y[1]; out[6]=z[1]; out[7]=0;
+      out[8]=x[2]; out[9]=y[2]; out[10]=z[2]; out[11]=0;
+      out[12]=-V3.dot(x,eye); out[13]=-V3.dot(y,eye); out[14]=-V3.dot(z,eye); out[15]=1;
+      return out;
+    },
+    mul: (a, b) => {
+      const out = new Float32Array(16);
+      for (let i = 0; i < 4; i++)
+        for (let j = 0; j < 4; j++)
+          out[j*4+i] = a[i]*b[j*4] + a[4+i]*b[j*4+1] + a[8+i]*b[j*4+2] + a[12+i]*b[j*4+3];
+      return out;
+    },
+    project: (p, vp, w, h) => {
+      const x = vp[0]*p[0] + vp[4]*p[1] + vp[8]*p[2] + vp[12];
+      const y = vp[1]*p[0] + vp[5]*p[1] + vp[9]*p[2] + vp[13];
+      const z = vp[2]*p[0] + vp[6]*p[1] + vp[10]*p[2] + vp[14];
+      const cw = vp[3]*p[0] + vp[7]*p[1] + vp[11]*p[2] + vp[15];
+      if (cw <= 0.1) return null;
+      const ndcX = x / cw, ndcY = y / cw, ndcZ = z / cw;
+      return {
+        x: (ndcX * 0.5 + 0.5) * w,
+        y: (1.0 - (ndcY * 0.5 + 0.5)) * h,
+        visible: ndcX >= -1.05 && ndcX <= 1.05 && ndcY >= -1.05 && ndcY <= 1.05 && ndcZ >= -1 && ndcZ <= 1
+      };
+    }
+  };
+
+  function invertMat4(m) {
+    const inv = new Float32Array(16);
+    inv[0] = m[5]*m[10]*m[15] - m[5]*m[11]*m[14] - m[9]*m[6]*m[15] + m[9]*m[7]*m[14] + m[13]*m[6]*m[11] - m[13]*m[7]*m[10];
+    inv[4] = -m[4]*m[10]*m[15] + m[4]*m[11]*m[14] + m[8]*m[6]*m[15] - m[8]*m[7]*m[14] - m[12]*m[6]*m[11] + m[12]*m[7]*m[10];
+    inv[8] = m[4]*m[9]*m[15] - m[4]*m[11]*m[13] - m[8]*m[5]*m[15] + m[8]*m[7]*m[13] + m[12]*m[5]*m[11] - m[12]*m[7]*m[9];
+    inv[12] = -m[4]*m[9]*m[14] + m[4]*m[10]*m[13] + m[8]*m[5]*m[14] - m[8]*m[6]*m[13] - m[12]*m[5]*m[10] + m[12]*m[6]*m[9];
+    inv[1] = -m[1]*m[10]*m[15] + m[1]*m[11]*m[14] + m[9]*m[2]*m[15] - m[9]*m[3]*m[14] - m[13]*m[2]*m[11] + m[13]*m[3]*m[10];
+    inv[5] = m[0]*m[10]*m[15] - m[0]*m[11]*m[14] - m[8]*m[2]*m[15] + m[8]*m[3]*m[14] + m[12]*m[2]*m[11] - m[12]*m[3]*m[10];
+    inv[9] = -m[0]*m[9]*m[15] + m[0]*m[11]*m[13] + m[8]*m[1]*m[15] - m[8]*m[3]*m[13] - m[12]*m[1]*m[11] + m[12]*m[3]*m[9];
+    inv[13] = m[0]*m[9]*m[14] - m[0]*m[10]*m[13] - m[8]*m[1]*m[14] + m[8]*m[2]*m[13] + m[12]*m[1]*m[10] - m[12]*m[2]*m[9];
+    inv[2] = m[1]*m[6]*m[15] - m[1]*m[7]*m[14] - m[5]*m[2]*m[15] + m[5]*m[3]*m[14] + m[13]*m[2]*m[7] - m[13]*m[3]*m[6];
+    inv[6] = -m[0]*m[6]*m[15] + m[0]*m[7]*m[14] + m[4]*m[2]*m[15] - m[4]*m[3]*m[14] - m[12]*m[2]*m[7] + m[12]*m[3]*m[6];
+    inv[10] = m[0]*m[5]*m[15] - m[0]*m[7]*m[13] - m[4]*m[1]*m[15] + m[4]*m[3]*m[13] + m[12]*m[1]*m[7] - m[12]*m[3]*m[5];
+    inv[14] = -m[0]*m[5]*m[14] + m[0]*m[6]*m[13] + m[4]*m[1]*m[14] - m[4]*m[2]*m[13] - m[12]*m[1]*m[6] + m[12]*m[2]*m[5];
+    inv[3] = -m[1]*m[6]*m[11] + m[1]*m[7]*m[10] + m[5]*m[2]*m[11] - m[5]*m[3]*m[10] - m[9]*m[2]*m[7] + m[9]*m[3]*m[6];
+    inv[7] = m[0]*m[6]*m[11] - m[0]*m[7]*m[10] - m[4]*m[2]*m[11] + m[4]*m[3]*m[10] + m[8]*m[2]*m[7] - m[8]*m[3]*m[6];
+    inv[11] = -m[0]*m[5]*m[11] + m[0]*m[7]*m[9] + m[4]*m[1]*m[11] - m[4]*m[3]*m[9] - m[8]*m[1]*m[7] + m[8]*m[3]*m[5];
+    inv[15] = m[0]*m[5]*m[10] - m[0]*m[6]*m[9] - m[4]*m[1]*m[10] + m[4]*m[2]*m[9] + m[8]*m[1]*m[6] - m[8]*m[2]*m[5];
+    let det = m[0]*inv[0] + m[1]*inv[4] + m[2]*inv[8] + m[3]*inv[12];
+    if (Math.abs(det) < 1e-8) return inv;
+    det = 1.0 / det;
+    for (let i = 0; i < 16; i++) inv[i] *= det;
+    return inv;
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hash2(ix, iz) {
+    const n = Math.sin(ix * 127.1 + iz * 311.7) * 43758.5453123;
+    return n - Math.floor(n);
+  }
+  function noise2(x, z) {
+    const ix = Math.floor(x), iz = Math.floor(z);
+    const fx = x - ix, fz = z - iz;
+    const ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+    const a = hash2(ix, iz), b = hash2(ix+1, iz), c = hash2(ix, iz+1), d = hash2(ix+1, iz+1);
+    return a + (b - a)*ux + (c - a)*uz + (a - b - c + d)*ux*uz;
+  }
+  function fbm2(x, z) {
+    let v = 0, amp = 0.5, freq = 1;
+    for (let i = 0; i < 4; i++) { v += amp * noise2(x * freq, z * freq); freq *= 2.04; amp *= 0.5; }
+    return v;
+  }
+  const smoothstep = (e0, e1, v) => {
+    const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  // Sculpted 300m x 300m Seabed Topography with Flat Urban Plateaus, Canyons & Trench
+  function terrainHeight(x, z) {
+    let h = (fbm2(x * 0.025 + 4.1, z * 0.025 - 2.3) - 0.48) * 11.5;
+    h += Math.sin(x * 0.36 + z * 0.24) * 0.18;
+
+    // 1. Central Temple Plateau (0, -28)
+    const tP = 1.0 - smoothstep(14, 30, Math.hypot(x, z + 28));
+    h = h * (1 - tP) + 0.6 * tP;
+
+    // 2. Royal Ceremonial Avenue (x near 0, z from -32 to +88)
+    if (z > -34 && z < 92) {
+      const ave = 1.0 - smoothstep(6.5, 16.0, Math.abs(x));
+      h = h * (1 - ave * 0.88) + (-0.2) * (ave * 0.88);
+    }
+
+    // 3. Outer Harbor Basin (z = 65..105)
+    const harb = 1.0 - smoothstep(18, 36, Math.hypot(x - 8, z - 78));
+    h = h * (1 - harb) + (-1.2) * harb;
+
+    // 4. Sunken Bazaar Quarter (-42, 28)
+    const baz = 1.0 - smoothstep(18, 34, Math.hypot(x + 42, z - 28));
+    h = h * (1 - baz) + 0.1 * baz;
+
+    // 5. Royal Palace Elevated Terrace (52, 6)
+    const pal = 1.0 - smoothstep(20, 36, Math.hypot(x - 52, z - 6));
+    h = h * (1 - pal) + 2.2 * pal;
+
+    // 6. Sunken Kunda Stepwell Basin (-46, -22)
+    const kun = 1.0 - smoothstep(7, 16, Math.hypot(x + 46, z + 22));
+    h = h * (1 - kun) + (-3.2) * kun;
+
+    // 7. Abyssal Garden & Violet Grotto Canyon (-58, -72)
+    const grot = 1.0 - smoothstep(18, 36, Math.hypot(x + 58, z + 72));
+    h = h * (1 - grot) + (-3.8) * grot;
+
+    // 8. Dramatic Canyon Walls at Map Rim (r > 105)
+    const rim = smoothstep(105, 148, Math.hypot(x, z));
+    h += rim * (14.0 + fbm2(x * 0.05, z * 0.05) * 18.0);
+
+    // Deep abyssal drop-off trench in far northeast
+    if (z < -85 && x > 10) {
+      h -= smoothstep(-85, -125, z) * 9.5;
+    }
+    return h;
+  }
+
+  // =========================================================================
+  // 3. PROCEDURAL MESH BUILDER (Static Architecture, Shipwreck, Terrain)
+  // =========================================================================
+  class MeshBuilder {
+    constructor() {
+      this.pos = []; this.norm = []; this.col = []; this.mat = []; this.idx = [];
+      this.vCount = 0;
+    }
+    addTri(a, b, c, color, matType, aoA = 1, aoB = 1, aoC = 1, customNorm = null) {
+      const n = customNorm || V3.norm(V3.cross(V3.sub(b, a), V3.sub(c, a)));
+      const base = this.vCount;
+      this.pos.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2]);
+      this.norm.push(n[0],n[1],n[2], n[0],n[1],n[2], n[0],n[1],n[2]);
+      this.col.push(color[0],color[1],color[2], color[0],color[1],color[2], color[0],color[1],color[2]);
+      this.mat.push(matType, aoA, matType, aoB, matType, aoC);
+      this.idx.push(base, base+1, base+2);
+      this.vCount += 3;
+    }
+    addQuad(a, b, c, d, color, matType, aoBot = 0.85, aoTop = 1.0) {
+      const n = V3.norm(V3.cross(V3.sub(b, a), V3.sub(c, a)));
+      const base = this.vCount;
+      this.pos.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2], d[0],d[1],d[2]);
+      for (let i = 0; i < 4; i++) {
+        this.norm.push(n[0], n[1], n[2]);
+        this.col.push(color[0], color[1], color[2]);
+      }
+      this.mat.push(matType, aoBot, matType, aoBot, matType, aoTop, matType, aoTop);
+      this.idx.push(base, base+1, base+2, base, base+2, base+3);
+      this.vCount += 4;
+    }
+    addBox(cx, cy, cz, sx, sy, sz, color, matType = 1, rotY = 0, rotZ = 0, aoBase = 0.70, rotX = 0) {
+      const hx = sx*0.5, hy = sy*0.5, hz = sz*0.5;
+      const cY = Math.cos(rotY), sY = Math.sin(rotY);
+      const cZ = Math.cos(rotZ), sZ = Math.sin(rotZ);
+      const cX = Math.cos(rotX), sX = Math.sin(rotX);
+      const xf = (x, y, z) => {
+        const y0 = y*cX - z*sX, z0 = y*sX + z*cX;
+        const x1 = x*cZ - y0*sZ, y1 = x*sZ + y0*cZ;
+        const x2 = x1*cY + z0*sY, z2 = -x1*sY + z0*cY;
+        return [cx + x2, cy + y1, cz + z2];
+      };
+      const v = [
+        xf(-hx,-hy, hz), xf( hx,-hy, hz), xf( hx, hy, hz), xf(-hx, hy, hz),
+        xf(-hx,-hy,-hz), xf( hx,-hy,-hz), xf( hx, hy,-hz), xf(-hx, hy,-hz)
+      ];
+      this.addQuad(v[0], v[1], v[2], v[3], color, matType, aoBase, 1.0);
+      this.addQuad(v[5], v[4], v[7], v[6], color, matType, aoBase, 1.0);
+      this.addQuad(v[4], v[0], v[3], v[7], color, matType, aoBase, 1.0);
+      this.addQuad(v[1], v[5], v[6], v[2], color, matType, aoBase, 1.0);
+      this.addQuad(v[3], v[2], v[6], v[7], color, matType, 1.0, 1.0);
+      this.addQuad(v[4], v[5], v[1], v[0], color, matType, aoBase, aoBase);
+    }
+    addFrustum(cx, y0, cz, r0, r1, h, segs, color, matType = 1, ao0 = 0.72, ao1 = 1.0, phase = 0) {
+      const y1 = y0 + h;
+      const ring0 = [], ring1 = [];
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2 + phase;
+        ring0.push([cx + Math.cos(a)*r0, y0, cz + Math.sin(a)*r0]);
+        ring1.push([cx + Math.cos(a)*r1, y1, cz + Math.sin(a)*r1]);
+      }
+      for (let i = 0; i < segs; i++) {
+        const j = (i + 1) % segs;
+        this.addQuad(ring0[i], ring0[j], ring1[j], ring1[i], color, matType, ao0, ao1);
+      }
+      if (r1 > 0.02) {
+        const topC = [cx, y1, cz];
+        for (let i = 0; i < segs; i++) {
+          const j = (i + 1) % segs;
+          this.addTri(topC, ring1[i], ring1[j], color, matType, ao1, ao1, ao1, [0,1,0]);
+        }
+      }
+    }
+    addAmalaka(cx, y0, cz, radius, height, ribs, color, matType = 2) {
+      const steps = 5, segs = ribs * 2, rings = [];
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const rBase = radius * (0.42 + 0.58 * Math.pow(Math.sin(t * Math.PI), 0.7));
+        const ring = [];
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          const r = rBase * (i % 2 === 0 ? 1.0 : 0.86);
+          ring.push([cx + Math.cos(a)*r, y0 + t*height, cz + Math.sin(a)*r]);
+        }
+        rings.push(ring);
+      }
+      for (let s = 0; s < steps; s++)
+        for (let i = 0; i < segs; i++)
+          this.addQuad(rings[s][i], rings[s][(i+1)%segs], rings[s+1][(i+1)%segs], rings[s+1][i], color, matType, 0.65+0.35*(s/steps), 0.65+0.35*((s+1)/steps));
+    }
+    addTemplePillar(cx, y0, cz, totalH, scale = 1.0, broken = false, color = [0.48, 0.45, 0.39]) {
+      const dark = [color[0]*0.78, color[1]*0.78, color[2]*0.82];
+      const goldStone = [0.58, 0.52, 0.40];
+      this.addBox(cx, y0 + 0.35*scale, cz, 1.38*scale, 0.7*scale, 1.38*scale, dark, 1, 0, 0, 0.58);
+      this.addBox(cx, y0 + 0.85*scale, cz, 1.12*scale, 0.35*scale, 1.12*scale, color, 2, 0, 0, 0.74);
+      const shaftH = broken ? totalH * 0.46 : totalH - 1.9*scale;
+      this.addBox(cx, y0 + 1.0*scale + shaftH*0.18, cz, 0.84*scale, shaftH*0.36, 0.84*scale, color, 1, 0, 0, 0.76);
+      this.addFrustum(cx, y0 + 1.0*scale + shaftH*0.34, cz, 0.46*scale, 0.42*scale, shaftH*0.66, 8, color, 2, 0.78, 0.95, Math.PI/8);
+      if (!broken) {
+        const topY = y0 + 1.0*scale + shaftH;
+        this.addFrustum(cx, topY, cz, 0.52*scale, 0.64*scale, 0.32*scale, 10, goldStone, 2, 0.75, 0.98);
+        this.addBox(cx, topY + 0.52*scale, cz, 1.58*scale, 0.38*scale, 0.68*scale, color, 2, 0, 0, 0.75);
+        this.addBox(cx, topY + 0.52*scale, cz, 0.68*scale, 0.38*scale, 1.58*scale, color, 2, 0, 0, 0.75);
+      }
+    }
+    addShikhara(cx, y0, cz, baseW, totalH, detailLevel = 2) {
+      const stone = [0.47, 0.44, 0.38], trim = [0.58, 0.51, 0.39], dark = [0.33, 0.34, 0.33], gold = [0.88, 0.70, 0.34];
+      const pH = totalH * 0.16;
+      this.addBox(cx, y0 + pH*0.2, cz, baseW*1.44, pH*0.4, baseW*1.44, dark, 1, 0, 0, 0.55);
+      this.addBox(cx, y0 + pH*0.58, cz, baseW*1.28, pH*0.36, baseW*1.28, stone, 2, 0, 0, 0.68);
+      this.addBox(cx, y0 + pH*0.88, cz, baseW*1.12, pH*0.24, baseW*1.12, trim, 2, 0, 0, 0.80);
+
+      const bodyY = y0 + pH, bodyH = totalH * 0.22;
+      this.addBox(cx, bodyY + bodyH*0.5, cz, baseW*0.92, bodyH, baseW*0.92, stone, 1, 0, 0, 0.70);
+      this.addBox(cx, bodyY + bodyH*0.5, cz, baseW*1.04, bodyH*0.96, baseW*0.52, trim, 2, 0, 0, 0.74);
+      this.addBox(cx, bodyY + bodyH*0.5, cz, baseW*0.52, bodyH*0.96, baseW*1.04, trim, 2, 0, 0, 0.74);
+
+      if (detailLevel >= 2) {
+        const doorW = baseW * 0.24, doorH = bodyH * 0.74;
+        this.addBox(cx - doorW*0.72, bodyY + doorH*0.52, cz + baseW*0.55, 0.58, doorH*1.08, 0.95, trim, 2, 0, 0, 0.65);
+        this.addBox(cx + doorW*0.72, bodyY + doorH*0.52, cz + baseW*0.55, 0.58, doorH*1.08, 0.95, trim, 2, 0, 0, 0.65);
+        this.addBox(cx, bodyY + doorH*1.06, cz + baseW*0.58, doorW*1.95, 0.58, 1.15, trim, 2, 0, 0, 0.72);
+        this.addBox(cx, bodyY + doorH*0.5, cz + baseW*0.50, doorW*1.12, doorH*0.96, 0.45, [0.10, 0.12, 0.14], 3, 0, 0, 0.35);
+        this.addBox(cx, bodyY + doorH*0.46, cz + baseW*0.52, doorW*0.58, doorH*0.82, 0.18, [0.98, 0.76, 0.34], 4, 0, 0, 1.0);
+        for (let s = 0; s < 6; s++) {
+          const sw = baseW * (0.48 - s*0.025), sh = pH / 6;
+          this.addBox(cx, y0 + sh*(s+0.5), cz + baseW*0.72 + (5-s)*0.58, sw, sh, 0.68, stone, 1, 0, 0, 0.68);
+        }
+      }
+
+      const spireY = bodyY + bodyH, spireH = totalH * 0.50;
+      const tiers = detailLevel >= 2 ? 20 : 9;
+      for (let t = 0; t < tiers; t++) {
+        const um = (t + 0.5) / tiers;
+        const w = baseW * 0.88 * Math.pow(1.0 - um * 0.78, 0.64);
+        const th = spireH / tiers, ty = spireY + um * spireH;
+        const isRec = (t % 3 === 1);
+        const col = isRec ? dark : (t % 2 === 0 ? stone : trim);
+        const ao = (isRec ? 0.58 : 0.74) + 0.24 * um;
+        const sr = isRec ? 0.94 : 1.0;
+        this.addBox(cx, ty, cz, w*sr, th*0.94, w*sr, col, 2, 0, 0, ao);
+        this.addBox(cx, ty, cz, w*1.08, th*0.97, w*0.28, trim, 2, 0, 0, ao + 0.04);
+        this.addBox(cx, ty, cz, w*0.28, th*0.97, w*1.08, trim, 2, 0, 0, ao + 0.04);
+      }
+
+      if (detailLevel >= 2) {
+        const dirs = [[1,0],[-1,0],[0,1],[0,-1],[0.71,0.71],[-0.71,0.71],[0.71,-0.71],[-0.71,-0.71]];
+        dirs.forEach(([dx, dz], idx) => {
+          const isDiag = idx >= 4;
+          const dist = baseW * (isDiag ? 0.36 : 0.40);
+          const uH = spireH * (isDiag ? 0.34 : 0.48), uW = baseW * (isDiag ? 0.18 : 0.23);
+          const ux = cx + dx*dist, uz = cz + dz*dist;
+          for (let k = 0; k < 8; k++) {
+            const ku = (k + 0.5) / 8;
+            const kw = uW * Math.pow(1.0 - ku * 0.76, 0.65);
+            this.addBox(ux, spireY + ku*uH, uz, kw, (uH/8)*0.92, kw, k%2===0 ? stone : trim, 2, 0, 0, 0.72 + ku*0.22);
+          }
+          this.addAmalaka(ux, spireY + uH, uz, uW*0.24, uW*0.16, 8, trim, 2);
+          this.addFrustum(ux, spireY + uH + uW*0.16, uz, uW*0.08, uW*0.02, uW*0.22, 6, gold, 4, 0.9, 1.0);
+        });
+      }
+
+      const topY = spireY + spireH, amR = baseW * 0.21, amH = totalH * 0.06;
+      this.addAmalaka(cx, topY, cz, amR, amH, detailLevel >= 2 ? 14 : 8, trim, 2);
+      this.addFrustum(cx, topY + amH, cz, amR*0.32, amR*0.42, totalH*0.032, 10, gold, 4, 0.9, 1.0);
+      this.addFrustum(cx, topY + amH + totalH*0.032, cz, amR*0.42, amR*0.06, totalH*0.055, 10, gold, 4, 0.95, 1.0);
+    }
+
+    addKirtiTorana(cx, y0, cz, span, height, rotY = 0) {
+      const stone = [0.49, 0.46, 0.40], trim = [0.60, 0.54, 0.41], dark = [0.35, 0.36, 0.34];
+      const half = span * 0.5;
+      const cY = Math.cos(rotY), sY = Math.sin(rotY);
+      const pt = (lx, lz) => [cx + lx*cY + lz*sY, cz - lx*sY + lz*cY];
+      const [lx, lz] = pt(-half, 0), [rx, rz] = pt(half, 0);
+      this.addBox(lx, y0 + 0.6, lz, 2.8, 1.2, 2.8, dark, 1, rotY, 0, 0.55);
+      this.addBox(rx, y0 + 0.6, rz, 2.8, 1.2, 2.8, dark, 1, rotY, 0, 0.55);
+      this.addTemplePillar(lx, y0 + 1.2, lz, height - 2.6, 1.35, false, stone);
+      this.addTemplePillar(rx, y0 + 1.2, rz, height - 2.6, 1.35, false, stone);
+      const lintelY = y0 + height - 1.1;
+      this.addBox(cx, lintelY, cz, span + 3.4, 0.95, 1.55, stone, 2, rotY, 0, 0.76);
+      this.addBox(cx, lintelY + 0.85, cz, span + 4.0, 0.65, 1.9, trim, 2, rotY, 0, 0.84);
+      this.addBox(cx, lintelY + 1.45, cz, span * 0.62, 0.72, 1.35, trim, 2, rotY, 0, 0.88);
+      this.addAmalaka(cx, lintelY + 1.85, cz, 0.75, 0.52, 10, trim, 2);
+      this.addFrustum(cx, lintelY + 2.35, cz, 0.25, 0.05, 0.85, 8, [0.88, 0.70, 0.34], 4, 0.9, 1.0);
+      for (let i = 0; i < 16; i++) {
+        const t = (i + 0.5) / 16, ang = t * Math.PI;
+        const localX = Math.cos(ang) * (half - 1.05);
+        const ay = lintelY - 2.75 + Math.sin(ang) * (2.25 + 0.14 * Math.sin(t * Math.PI * 5));
+        const [ax, az] = pt(localX, 0);
+        this.addBox(ax, ay, az, 0.72, 0.42, 0.72, i%2===0 ? trim : stone, 2, rotY, ang - Math.PI*0.5, 0.80);
+      }
+    }
+
+    // Ancient Sunken Wooden Trade Galley (Hull ribs, tilted keel, deck, broken masts)
+    addSunkenShip(cx, y0, cz, rotY = 0.55) {
+      const wood = [0.28, 0.22, 0.17], darkWood = [0.19, 0.16, 0.13], trimWood = [0.35, 0.28, 0.20];
+      const tiltZ = 0.26, tiltX = 0.08;
+      const cY = Math.cos(rotY), sY = Math.sin(rotY);
+      const local = (lx, ly, lz) => [cx + lx*cY + lz*sY, y0 + ly, cz - lx*sY + lz*cY];
+      // Keel & bottom planking
+      const [kx, ky, kz] = local(0, 1.0, 0);
+      this.addBox(kx, ky, kz, 4.6, 1.1, 18.5, darkWood, 3, rotY, tiltZ, 0.55, tiltX);
+      // Curved hull rib frames & side strakes along ship length
+      for (let i = -4; i <= 4; i++) {
+        const zOff = i * 2.1;
+        const beam = 2.6 * Math.cos((i / 4.8) * Math.PI * 0.48) + 0.6;
+        const ribH = 3.2 - Math.abs(i) * 0.18;
+        const [lx, ly, lz] = local(-beam, 2.2, zOff);
+        const [rx, ry, rz] = local(beam, 1.6, zOff);
+        this.addBox(lx, ly, lz, 0.36, ribH, 0.42, wood, 3, rotY, tiltZ + 0.22, 0.65, tiltX);
+        this.addBox(rx, ry, rz, 0.36, ribH, 0.42, wood, 3, rotY, tiltZ - 0.22, 0.65, tiltX);
+        // Side hull planks (broken in center for shipwreck silhouette)
+        if (Math.abs(i) !== 1) {
+          this.addBox(lx, ly - 0.5, lz, 0.24, 1.4, 2.2, trimWood, 3, rotY, tiltZ + 0.18, 0.68, tiltX);
+          this.addBox(rx, ry - 0.4, rz, 0.24, 1.4, 2.2, trimWood, 3, rotY, tiltZ - 0.18, 0.68, tiltX);
+        }
+      }
+      // Raised stern quarterdeck & prow bowsprit
+      const [sx, sy, sz] = local(0, 2.8, -7.8);
+      this.addBox(sx, sy, sz, 4.4, 1.6, 4.2, wood, 3, rotY, tiltZ, 0.68, tiltX);
+      const [px, py, pz] = local(0, 2.4, 9.8);
+      this.addBox(px, py, pz, 0.55, 0.55, 5.8, darkWood, 3, rotY, tiltZ, 0.72, tiltX - 0.28);
+      // Main broken mast & fallen yardarm
+      const [mx, my, mz] = local(0, 6.2, 1.0);
+      this.addBox(mx, my, mz, 0.52, 9.2, 0.52, darkWood, 3, rotY, tiltZ + 0.08, 0.75, tiltX);
+      const [yx, yy, yz] = local(0.6, 8.6, 1.0);
+      this.addBox(yx, yy, yz, 7.6, 0.28, 0.28, trimWood, 3, rotY + 0.3, tiltZ - 0.32, 0.80, 0);
+      // Glowing lantern relic still pulsing in stern cabin
+      const [gx, gy, gz] = local(0, 3.8, -7.6);
+      this.addBox(gx, gy, gz, 0.65, 0.65, 0.65, [0.98, 0.78, 0.36], 4, rotY, tiltZ, 1.0);
+    }
+
+    // Courtyard Residence / Bazaar Haveli Building (Multi-story ruined stone urban block)
+    addUrbanHaveli(cx, y0, cz, w, d, h, rotY = 0, ruined = false) {
+      const stone = [0.43, 0.42, 0.38], trim = [0.53, 0.49, 0.40], dark = [0.30, 0.33, 0.33];
+      const cY = Math.cos(rotY), sY = Math.sin(rotY);
+      const pt = (lx, lz) => [cx + lx*cY + lz*sY, cz - lx*sY + lz*cY];
+      // Stepped stone foundation plinth
+      this.addBox(cx, y0 + 0.5, cz, w + 1.0, 1.0, d + 1.0, dark, 1, rotY, 0, 0.60);
+      // Ground floor colonnaded walls (open front verandah)
+      const [bx, bz] = pt(0, -d*0.42);
+      this.addBox(bx, y0 + 1.0 + h*0.45, bz, w, h*0.9, 0.9, stone, 1, rotY, 0, 0.68);
+      const [lx, lz] = pt(-w*0.45, 0);
+      this.addBox(lx, y0 + 1.0 + h*0.45, lz, 0.9, h*0.9, d, stone, 1, rotY, 0, 0.68);
+      const [rx, rz] = pt(w*0.45, 0);
+      this.addBox(rx, y0 + 1.0 + h*(ruined ? 0.28 : 0.45), rz, 0.9, h*(ruined ? 0.56 : 0.9), d, stone, 1, rotY, 0, 0.68);
+      // Front arcade pillars
+      const pCount = Math.max(2, Math.floor(w / 3.4));
+      for (let i = 0; i <= pCount; i++) {
+        const px = -w*0.42 + (i / pCount) * (w*0.84);
+        const [wx, wz] = pt(px, d*0.42);
+        this.addTemplePillar(wx, y0 + 1.0, wz, h*0.88, 0.68, ruined && i === pCount, stone);
+      }
+      // Carved projecting chhajja eaves & roof terrace
+      if (!ruined) {
+        this.addBox(cx, y0 + 1.0 + h*0.93, cz, w + 1.3, 0.42, d + 1.3, trim, 2, rotY, 0, 0.78);
+        this.addBox(cx, y0 + 1.0 + h*0.99, cz, w + 0.4, 0.52, d + 0.4, stone, 2, rotY, 0, 0.84);
+        // Decorative parapet merlons along front roofline
+        for (let m = -2; m <= 2; m++) {
+          const [mx, mz] = pt(m * (w * 0.2), d * 0.46);
+          this.addBox(mx, y0 + 1.0 + h + 0.52, mz, 0.9, 0.65, 0.45, trim, 2, rotY, 0, 0.85);
+        }
+        // Sculpted Chhatri pillared roof pavilion with stepped dome & finial
+        const [ux, uz] = pt(-w*0.18, -d*0.12);
+        const roofY = y0 + 1.0 + h + 0.25;
+        this.addBox(ux, roofY + 0.3, uz, 3.6, 0.6, 3.6, stone, 2, rotY, 0, 0.75);
+        [[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]].forEach(([ox, oz]) => {
+          const [px2, pz2] = pt(-w*0.18 + ox, -d*0.12 + oz);
+          this.addFrustum(px2, roofY + 0.6, pz2, 0.26, 0.22, 2.2, 8, trim, 2, 0.78, 0.95);
+        });
+        this.addBox(ux, roofY + 2.95, uz, 3.8, 0.42, 3.8, trim, 2, rotY, 0, 0.85);
+        this.addAmalaka(ux, roofY + 3.2, uz, 1.55, 1.15, 10, trim, 2);
+        this.addFrustum(ux, roofY + 4.35, uz, 0.26, 0.04, 0.65, 8, [0.90, 0.74, 0.36], 4, 0.95, 1.0);
+        // Subtle glowing doorway niche inside verandah
+        const [dx, dz] = pt(0, -d*0.36);
+        this.addBox(dx, y0 + 2.6, dz, 1.6, 2.6, 0.35, [0.35, 0.88, 0.88], 5, rotY, 0, 0.95);
+      } else {
+        // Partially collapsed roof slab on left half
+        const [cx2, cz2] = pt(-w*0.22, 0);
+        this.addBox(cx2, y0 + 1.0 + h*0.92, cz2, w*0.54, 0.6, d + 0.4, trim, 2, rotY, -0.05, 0.78);
+      }
+    }
+
+    // Smooth Organic Sculpted Sea-Arch (22-segment tapered limestone tube)
+    addRockArch(cx, y0, cz, span, height, rotY = 0) {
+      const rock = [0.21, 0.27, 0.31], moss = [0.18, 0.32, 0.36];
+      const cY = Math.cos(rotY), sY = Math.sin(rotY);
+      const steps = 22, sides = 8, rings = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps, ang = t * Math.PI;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const lx = ca * span * 0.5, ly = sa * height;
+        // Organic taper: thick buttresses at base, slender eroded keystone at top
+        const rad = 1.65 + (1.0 - sa) * 2.35 + Math.sin(t * 17.0) * 0.22;
+        const ring = [];
+        for (let s = 0; s < sides; s++) {
+          const sa2 = (s / sides) * Math.PI * 2;
+          const jitter = 0.88 + 0.22 * Math.sin(s * 2.7 + i * 1.3);
+          const r = rad * jitter;
+          // Local ring in plane perpendicular to arch tangent
+          const dr = Math.cos(sa2) * r;
+          const dz = Math.sin(sa2) * r * 1.15;
+          const px = lx + ca * dr;
+          const py = y0 + ly + sa * dr;
+          ring.push([cx + px*cY + dz*sY, py, cz - px*sY + dz*cY]);
+        }
+        rings.push(ring);
+      }
+      for (let i = 0; i < steps; i++) {
+        const col = (i % 4 === 1) ? moss : rock;
+        const aoA = 0.58 + 0.36 * Math.sin((i / steps) * Math.PI);
+        const aoB = 0.58 + 0.36 * Math.sin(((i + 1) / steps) * Math.PI);
+        for (let s = 0; s < sides; s++) {
+          const ns = (s + 1) % sides;
+          this.addQuad(rings[i][s], rings[i][ns], rings[i+1][ns], rings[i+1][s], col, 3, aoA, aoB);
+        }
+      }
+    }
+
+    addStoneAnchor(cx, y0, cz, scale = 1.0, rotY = 0, tiltZ = 0.25) {
+      const col = [0.36, 0.37, 0.35];
+      this.addBox(cx, y0 + 0.35*scale, cz, 1.5*scale, 0.45*scale, 0.42*scale, col, 3, rotY, tiltZ, 0.65);
+      this.addBox(cx, y0 + 0.85*scale, cz, 1.18*scale, 0.55*scale, 0.38*scale, col, 3, rotY, tiltZ, 0.75);
+      this.addBox(cx, y0 + 1.38*scale, cz, 0.78*scale, 0.52*scale, 0.34*scale, col, 3, rotY, tiltZ, 0.82);
+    }
+
+    addViaduct(x0, z0, dx, dz, arches, spanW, height, brokenIndex = -1) {
+      const stone = [0.43, 0.42, 0.38], dark = [0.31, 0.33, 0.32];
+      const rotY = Math.atan2(dx, dz);
+      for (let i = 0; i <= arches; i++) {
+        const px = x0 + dx*i*spanW, pz = z0 + dz*i*spanW;
+        const gy = terrainHeight(px, pz) - 1.8;
+        const h = Math.max(4, height - gy);
+        const broken = (i === brokenIndex);
+        this.addBox(px, gy + h*(broken ? 0.34 : 0.5), pz, 2.2, h*(broken ? 0.68 : 1.0), 2.5, dark, 1, rotY, 0, 0.62);
+        if (i < arches && i !== brokenIndex && i + 1 !== brokenIndex) {
+          const mx = px + dx*spanW*0.5, mz = pz + dz*spanW*0.5;
+          this.addBox(mx, height - 0.5, mz, 2.4, 1.1, spanW + 0.6, stone, 2, rotY, 0, 0.80);
+          for (let a = 0; a < 5; a++) {
+            const u = (a + 0.5) / 5, ang = u * Math.PI, off = (u - 0.5) * (spanW - 1.5);
+            this.addBox(mx + dx*off, height - 2.6 + Math.sin(ang)*1.4, mz + dz*off, 1.9, 0.75, 1.2, stone, 1, rotY, 0, 0.72);
+          }
+        }
+      }
+    }
+
+    build(gl) {
+      const d = {
+        posBuf: gl.createBuffer(), normBuf: gl.createBuffer(),
+        colBuf: gl.createBuffer(), matBuf: gl.createBuffer(), idxBuf: gl.createBuffer(),
+        count: this.idx.length, useUint32: this.vCount > 65535
+      };
+      gl.bindBuffer(gl.ARRAY_BUFFER, d.posBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.pos), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, d.normBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.norm), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, d.colBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.col), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, d.matBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.mat), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.idxBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, d.useUint32 ? new Uint32Array(this.idx) : new Uint16Array(this.idx), gl.STATIC_DRAW);
+      return d;
+    }
+  }
+
+  // =========================================================================
+  // 4. WEBGL INITIALIZATION & 8 CUSTOM SHADERS
+  // =========================================================================
+  const canvas = document.getElementById('glCanvas');
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' })
+          || canvas.getContext('webgl', { antialias: true, alpha: false });
+  if (!gl) { document.getElementById('fallbackError').style.display = 'flex'; return; }
+  const isWebGL2 = (typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext);
+  if (!isWebGL2) gl.getExtension('OES_element_index_uint');
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(sh)); return null; }
+    return sh;
+  }
+  function createProgram(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(p)); return null; }
+    return p;
+  }
+
+  // SHADER 1: Underwater Sky Dome + Shimmering Snell's Window
+  const progSky = createProgram(`
+    attribute vec2 aPos; varying vec2 vUv;
+    void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.9999, 1.0); }
+  `, `
+    precision highp float;
+    varying vec2 vUv;
+    uniform mat4 uInvVP; uniform vec3 uCamPos; uniform float uTime; uniform vec3 uSunDir;
+    float wave(vec2 p, float t) {
+      float w = sin(p.x * 2.1 + t * 0.9) * cos(p.y * 1.9 - t * 0.7);
+      w += 0.5 * sin(p.x * 4.3 - p.y * 3.1 + t * 1.4);
+      w += 0.25 * cos(p.x * 7.8 + p.y * 6.2 - t * 1.9);
+      return w;
+    }
+    void main() {
+      vec4 clip = vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
+      vec4 world = uInvVP * clip;
+      vec3 dir = normalize(world.xyz / world.w - uCamPos);
+      float up = clamp(dir.y, -1.0, 1.0);
+      vec3 abyssCol = vec3(0.008, 0.048, 0.092);
+      vec3 midWater = vec3(0.022, 0.175, 0.270);
+      vec3 upperTeal = vec3(0.088, 0.435, 0.540);
+      vec3 surfaceGlow = vec3(0.42, 0.86, 0.90);
+      vec3 col = mix(abyssCol, midWater, smoothstep(-0.22, 0.12, up));
+      col = mix(col, upperTeal, smoothstep(0.04, 0.48, up));
+      float sunAlign = max(dot(dir, normalize(uSunDir)), 0.0);
+      col += vec3(0.12, 0.44, 0.52) * pow(sunAlign, 2.8) * 0.85;
+      col += vec3(0.58, 0.94, 0.94) * pow(sunAlign, 14.0) * 0.95;
+      if (dir.y > 0.02) {
+        vec2 surfP = dir.xz / (dir.y + 0.18) * 2.6;
+        float r = wave(surfP, uTime);
+        float snell = smoothstep(0.10, 0.65, dir.y);
+        float shimmer = smoothstep(0.15, 1.15, r) * snell;
+        col = mix(col, surfaceGlow, snell * 0.50);
+        col += vec3(0.45, 0.90, 0.92) * shimmer * 0.44;
+      }
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `);
+
+  // SHADER 2: Expansive Underwater City + Dual Caustics + Multi-District Bioluminescent Lights + Beer-Lambert Fog
+  const progWorld = createProgram(`
+    attribute vec3 aPos; attribute vec3 aNorm; attribute vec3 aCol; attribute vec2 aMat;
+    uniform mat4 uVP;
+    varying vec3 vWorldPos; varying vec3 vNorm; varying vec3 vCol; varying vec2 vMat;
+    void main() {
+      vWorldPos = aPos; vNorm = aNorm; vCol = aCol; vMat = aMat;
+      gl_Position = uVP * vec4(aPos, 1.0);
+    }
+  `, `
+    precision highp float;
+    varying vec3 vWorldPos; varying vec3 vNorm; varying vec3 vCol; varying vec2 vMat;
+    uniform vec3 uCamPos; uniform float uTime; uniform vec3 uSunDir;
+    uniform vec3 uHighlightPos; uniform float uHighlightStrength;
+
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float vnoise(vec2 p) {
+      vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f);
+      return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y);
+    }
+    float caustics(vec2 uv, float t) {
+      vec2 p1 = uv * 0.21 + vec2(t * 0.08, -t * 0.06);
+      vec2 p2 = uv * 0.28 + vec2(-t * 0.07, t * 0.10);
+      float c1 = sin(p1.x * 6.2 + sin(p1.y * 5.4 + t * 0.8)) * cos(p1.y * 5.8 + cos(p1.x * 4.9 - t * 0.7));
+      float c2 = sin(p2.x * 7.1 - cos(p2.y * 6.3 - t * 0.9)) * cos(p2.y * 6.7 + sin(p2.x * 5.5 + t * 0.6));
+      return pow(clamp(1.0 - abs(c1 + c2) * 0.55, 0.0, 1.0), 4.0);
+    }
+    void main() {
+      vec3 N = normalize(vNorm), V = normalize(uCamPos - vWorldPos), L = normalize(uSunDir);
+      float matType = vMat.x, ao = vMat.y;
+      float grain = vnoise(vWorldPos.xz * 1.1 + vWorldPos.y * 0.7) * 0.65 + vnoise(vWorldPos.xz * 3.8 + vWorldPos.y * 2.9) * 0.35;
+      vec3 baseCol = vCol * (0.84 + 0.32 * grain);
+
+      if (matType > 0.5 && matType < 3.5) {
+        baseCol *= (0.92 + 0.08 * sin(vWorldPos.y * 6.2));
+        float moss = smoothstep(0.55, 0.92, N.y) * smoothstep(0.35, 0.75, vnoise(vWorldPos.xz * 0.35));
+        baseCol = mix(baseCol, vec3(0.09, 0.28, 0.26), moss * 0.45);
+      } else if (matType < 0.5) {
+        float rip = sin(vWorldPos.x * 1.5 + vWorldPos.z * 0.95 + grain * 1.5) * 0.055;
+        baseCol += vec3(rip * 0.5, rip * 0.7, rip * 0.6);
+        // Violet bioluminescent ground cover inside Abyssal Grotto (-58, -72)
+        float gDist = length(vWorldPos.xz - vec2(-58.0, -72.0));
+        float gMask = smoothstep(32.0, 8.0, gDist) * smoothstep(0.38, 0.72, grain);
+        baseCol = mix(baseCol, vec3(0.45, 0.16, 0.56), gMask * 0.62);
+      }
+
+      float ndotl = max(dot(N, L), 0.0);
+      float depthFactor = clamp((vWorldPos.y + 8.0) / 34.0, 0.22, 1.25);
+      vec3 hemi = mix(vec3(0.02, 0.07, 0.11), vec3(0.06, 0.22, 0.29), N.y * 0.5 + 0.5);
+      vec3 H = normalize(L + V);
+      float spec = pow(max(dot(N, H), 0.0), 26.0) * (matType > 0.5 ? 0.22 : 0.09);
+
+      vec3 lit = baseCol * (hemi * 1.0 + vec3(0.44, 0.84, 0.86) * ndotl * 1.38 * depthFactor) * ao;
+      lit += vec3(0.46, 0.88, 0.90) * spec * depthFactor * ao;
+
+      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.8);
+      lit += vec3(0.10, 0.36, 0.44) * fresnel * 0.48 * depthFactor;
+
+      // Projected animated caustics
+      float cMask = smoothstep(-0.15, 0.65, dot(N, L)) * depthFactor;
+      vec2 cUV = vWorldPos.xz - vWorldPos.y * (L.xz / max(L.y, 0.2));
+      lit += vec3(0.32, 0.86, 0.88) * caustics(cUV, uTime) * cMask * 0.56;
+
+      // Multi-district local atmospheric point lights
+      // 1. Great Shikhara sanctum amber lantern
+      float dS = length(vWorldPos - vec3(0.0, 6.2, -22.2));
+      lit += baseCol * vec3(1.15, 0.72, 0.26) * (4.5 / (1.0 + dS*dS*0.18));
+      // 2. Royal Palace throne pavilion gold glow
+      float dP = length(vWorldPos - vec3(52.0, 7.5, 6.0));
+      lit += baseCol * vec3(1.10, 0.76, 0.32) * (6.0 / (1.0 + dP*dP*0.09));
+      // 3. Sunken Kunda aquamarine spring
+      float dK = length(vWorldPos - vec3(-46.0, -1.2, -22.0));
+      lit += baseCol * vec3(0.24, 0.95, 0.92) * (10.0 / (1.0 + dK*dK*0.07));
+      // 4. Abyssal Garden violet-magenta grotto glow
+      float dG = length(vWorldPos - vec3(-58.0, 2.5, -72.0));
+      lit += baseCol * vec3(0.82, 0.32, 0.98) * (14.0 / (1.0 + dG*dG*0.04));
+
+      if (matType > 3.5 && matType < 4.5) {
+        lit = mix(lit, vec3(1.0, 0.80, 0.38) * (0.88 + 0.12*sin(uTime*1.8)), 0.85);
+      } else if (matType >= 4.5 && matType < 5.5) {
+        lit = mix(lit, vec3(0.35, 0.96, 0.96) * (0.82 + 0.18*sin(uTime*2.4 + vWorldPos.x)), 0.88);
+      } else if (matType >= 5.5) {
+        lit = mix(lit, vec3(0.88, 0.42, 1.0) * (0.82 + 0.18*sin(uTime*2.1 + vWorldPos.z)), 0.86);
+      }
+
+      if (uHighlightStrength > 0.01) {
+        float dh = length(vWorldPos - uHighlightPos);
+        lit += vec3(0.35, 0.74, 0.70) * exp(-dh*dh*0.008) * uHighlightStrength * (0.45 + 0.55*fresnel);
+      }
+
+      // Expansive underwater exponential fog (longer visibility so vast city reads cleanly)
+      float dist = length(uCamPos - vWorldPos);
+      float fogAmt = clamp(1.0 - exp(-dist * 0.0108), 0.0, 0.97);
+      vec3 viewDir = normalize(vWorldPos - uCamPos);
+      float sunScatter = pow(max(dot(viewDir, L), 0.0), 4.5);
+      vec3 fogColor = mix(vec3(0.014, 0.105, 0.170), vec3(0.055, 0.285, 0.370), clamp((vWorldPos.y + 10.0) / 42.0, 0.0, 1.0));
+      fogColor += vec3(0.14, 0.36, 0.40) * sunScatter * 0.45;
+      // Violet atmospheric tint when swimming inside the Abyssal Grotto
+      float gFog = smoothstep(55.0, 18.0, length(uCamPos.xz - vec2(-58.0, -72.0)));
+      fogColor = mix(fogColor, vec3(0.09, 0.08, 0.22), gFog * 0.42);
+
+      vec3 finalCol = mix(lit, fogColor, fogAmt);
+      finalCol = finalCol / (finalCol + vec3(0.75));
+      finalCol = pow(finalCol, vec3(0.92));
+      gl_FragColor = vec4(finalCol, 1.0);
+    }
+  `);
+
+  // SHADER 3: Swaying Kelp Forests, Sea-Lotuses, Violet Corals & Barrel Sponges
+  const progFlora = createProgram(`
+    attribute vec3 aPos; attribute vec3 aCol; attribute vec2 aInfo;
+    uniform mat4 uVP; uniform float uTime;
+    varying vec3 vWorldPos; varying vec3 vCol; varying float vTip;
+    void main() {
+      vec3 p = aPos;
+      float sway = aInfo.x * aInfo.x;
+      p.x += sin(uTime * 1.1 + aInfo.y + p.y * 0.32) * 0.48 * sway;
+      p.z += cos(uTime * 0.88 + aInfo.y * 1.3 + p.y * 0.28) * 0.34 * sway;
+      vWorldPos = p; vCol = aCol; vTip = aInfo.x;
+      gl_Position = uVP * vec4(p, 1.0);
+    }
+  `, `
+    precision highp float;
+    varying vec3 vWorldPos; varying vec3 vCol; varying float vTip;
+    uniform vec3 uCamPos; uniform float uTime;
+    void main() {
+      float pulse = 0.82 + 0.18 * sin(uTime * 2.0 + vWorldPos.x * 0.3 + vWorldPos.z * 0.3);
+      // Soft scattered bioluminescent gold/aqua motes along frond tips (no banding)
+      float mote = sin(vWorldPos.x * 5.7 + vWorldPos.z * 6.3) * sin(vWorldPos.y * 4.9 - uTime * 1.4) * cos(vWorldPos.x * 8.1 - vWorldPos.z * 7.4);
+      float speck = smoothstep(0.68, 0.96, mote);
+      vec3 col = vCol * (0.50 + 0.78 * vTip * pulse) + vec3(0.96, 0.82, 0.42) * speck * vTip * 0.48;
+      float dist = length(uCamPos - vWorldPos);
+      float fogAmt = clamp(1.0 - exp(-dist * 0.0112), 0.0, 0.97);
+      gl_FragColor = vec4(mix(col, vec3(0.018, 0.125, 0.195), fogAmt), 1.0);
+    }
+  `);
+
+  // SHADER 4: Volumetric God Rays
+  const progRay = createProgram(`
+    attribute vec3 aPos; attribute vec2 aUv; attribute float aPhase;
+    uniform mat4 uVP;
+    varying vec2 vUv; varying float vPhase; varying vec3 vWorldPos;
+    void main() { vUv = aUv; vPhase = aPhase; vWorldPos = aPos; gl_Position = uVP * vec4(aPos, 1.0); }
+  `, `
+    precision highp float;
+    varying vec2 vUv; varying float vPhase; varying vec3 vWorldPos;
+    uniform float uTime; uniform vec3 uCamPos;
+    void main() {
+      float edgeX = pow(clamp(sin(vUv.x * 3.14159265), 0.0, 1.0), 1.55);
+      float edgeY = smoothstep(0.0, 0.28, vUv.y) * smoothstep(1.0, 0.78, vUv.y);
+      float streaks = 0.52 + 0.48 * sin(vUv.x * 18.0 + uTime * 0.42 + vPhase) * cos(vUv.x * 11.0 - uTime * 0.30 + vPhase * 1.7);
+      float dist = length(uCamPos - vWorldPos);
+      float distFade = smoothstep(4.0, 16.0, dist) * exp(-dist * 0.0052);
+      float alpha = edgeX * edgeY * streaks * (0.82 + 0.18*sin(uTime*0.8 + vPhase)) * distFade * 0.25;
+      vec3 col = mix(vec3(0.14, 0.58, 0.68), vec3(0.62, 0.96, 0.95), pow(vUv.y, 0.8));
+      gl_FragColor = vec4(col * alpha * 1.32, alpha);
+    }
+  `);
+
+  // SHADER 5: Countershaded Schools of Fish
+  const progFish = createProgram(`
+    attribute vec3 aPos; attribute vec3 aCenter; attribute vec4 aParams;
+    uniform mat4 uVP; uniform float uTime;
+    varying vec3 vWorldPos; varying float vDorsal; varying float vGlint;
+    void main() {
+      float ang = uTime * aParams.y + aParams.z;
+      float dirSign = aParams.y >= 0.0 ? 1.0 : -1.0;
+      float r = aParams.x + sin(uTime * 0.55 + aParams.z * 3.0) * 1.4;
+      vec3 pos = aCenter + vec3(cos(ang)*r, sin(uTime*0.85 + aParams.z*5.0)*1.1, sin(ang)*r);
+      vec3 fwd = normalize(vec3(-sin(ang)*dirSign, 0.0, cos(ang)*dirSign));
+      vec3 right = vec3(fwd.z, 0.0, -fwd.x);
+      vec3 lp = aPos * aParams.w;
+      float bodyT = clamp(0.45 - aPos.z, 0.0, 1.4);
+      float wave = sin(uTime * 10.5 + aParams.z * 19.0 - aPos.z * 3.2);
+      lp.x += wave * 0.14 * bodyT * aParams.w;
+      vec3 wp = pos + right*lp.x + vec3(0,1,0)*lp.y + fwd*lp.z;
+      vWorldPos = wp; vDorsal = clamp(aPos.y * 3.2 + 0.5, 0.0, 1.0);
+      vGlint = 0.5 + 0.5 * wave * abs(aPos.x * 6.0);
+      gl_Position = uVP * vec4(wp, 1.0);
+    }
+  `, `
+    precision highp float;
+    varying vec3 vWorldPos; varying float vDorsal; varying float vGlint;
+    uniform vec3 uCamPos;
+    void main() {
+      vec3 col = mix(vec3(0.32, 0.58, 0.66), vec3(0.06, 0.22, 0.34), vDorsal);
+      col += vec3(0.28, 0.52, 0.56) * pow(clamp(vGlint, 0.0, 1.0), 3.0) * 0.45;
+      float fogAmt = clamp(1.0 - exp(-length(uCamPos - vWorldPos) * 0.011), 0.0, 0.96);
+      gl_FragColor = vec4(mix(col, vec3(0.02, 0.14, 0.21), fogAmt), 1.0);
+    }
+  `);
+
+  // SHADER 6: Giant Gliding Manta Rays (Undulating Wing Flaps!)
+  const progManta = createProgram(`
+    attribute vec3 aPos; attribute vec3 aCenter; attribute vec4 aParams;
+    uniform mat4 uVP; uniform float uTime;
+    varying vec3 vWorldPos; varying float vTop;
+    void main() {
+      float ang = uTime * aParams.y + aParams.z;
+      float dirSign = aParams.y >= 0.0 ? 1.0 : -1.0;
+      float r = aParams.x;
+      vec3 pos = aCenter + vec3(cos(ang)*r, sin(uTime*0.42 + aParams.z*2.0)*2.8, sin(ang)*r);
+      vec3 fwd = normalize(vec3(-sin(ang)*dirSign, 0.0, cos(ang)*dirSign));
+      vec3 right = vec3(fwd.z, 0.0, -fwd.x);
+      vec3 lp = aPos * aParams.w;
+      // Graceful traveling wave along manta wings
+      float wingDist = abs(aPos.x);
+      lp.y += sin(uTime * 2.1 + aParams.z * 4.0 - wingDist * 1.4 - aPos.z * 0.6) * 0.48 * wingDist * aParams.w;
+      vec3 wp = pos + right*lp.x + vec3(0,1,0)*lp.y + fwd*lp.z;
+      vWorldPos = wp;
+      vTop = clamp(aPos.y * 5.0 + 0.5, 0.0, 1.0);
+      gl_Position = uVP * vec4(wp, 1.0);
+    }
+  `, `
+    precision highp float;
+    varying vec3 vWorldPos; varying float vTop;
+    uniform vec3 uCamPos;
+    void main() {
+      // Dark indigo-slate dorsal wings, pale luminous belly
+      vec3 col = mix(vec3(0.42, 0.68, 0.74), vec3(0.05, 0.14, 0.22), vTop);
+      float fogAmt = clamp(1.0 - exp(-length(uCamPos - vWorldPos) * 0.0095), 0.0, 0.96);
+      gl_FragColor = vec4(mix(col, vec3(0.02, 0.16, 0.24), fogAmt), 1.0);
+    }
+  `);
+
+  // SHADER 7: Fresnel Translucent Jellyfish with Ruffled Oral Arms
+  const progJelly = createProgram(`
+    attribute vec3 aPos; attribute vec3 aCenter; attribute vec3 aParams;
+    uniform mat4 uVP; uniform float uTime;
+    varying vec3 vWorldPos; varying vec3 vLocalNorm; varying float vPart; varying float vPulse; varying float vHeight;
+    void main() {
+      float t = uTime * 1.35 + aParams.y, pulse = sin(t);
+      vec3 lp = aPos;
+      if (aParams.z < 0.5) {
+        lp.xz *= (1.0 + 0.16 * pulse * clamp(1.0 - lp.y, 0.0, 1.0));
+        lp.y *= (1.0 - 0.09 * pulse);
+      } else {
+        float drop = clamp(-lp.y / 2.6, 0.0, 1.0);
+        lp.x += sin(t * 1.2 + lp.y * 2.4 + aParams.y) * 0.26 * drop;
+        lp.z += cos(t * 1.0 + lp.y * 2.1 + aParams.y) * 0.26 * drop;
+      }
+      vec3 drift = vec3(sin(uTime*0.2 + aParams.y)*1.2, sin(uTime*0.32 + aParams.y)*1.4 + pulse*0.16, cos(uTime*0.18 + aParams.y)*1.2);
+      vec3 wp = aCenter + drift + lp * aParams.x;
+      vWorldPos = wp; vLocalNorm = normalize(vec3(aPos.x, max(aPos.y, 0.15), aPos.z));
+      vPart = aParams.z; vPulse = 0.5 + 0.5*pulse; vHeight = clamp(aPos.y / 0.78, 0.0, 1.0);
+      gl_Position = uVP * vec4(wp, 1.0);
+    }
+  `, `
+    precision highp float;
+    varying vec3 vWorldPos; varying vec3 vLocalNorm; varying float vPart; varying float vPulse; varying float vHeight;
+    uniform vec3 uCamPos;
+    void main() {
+      vec3 V = normalize(uCamPos - vWorldPos), N = normalize(vLocalNorm);
+      float fresnel = pow(1.0 - abs(dot(N, V)), 1.9);
+      float fade = exp(-length(uCamPos - vWorldPos) * 0.0115);
+      if (vPart < 0.5) {
+        float rimBand = smoothstep(0.32, 0.0, vHeight);
+        vec3 col = mix(vec3(0.24, 0.84, 0.96), vec3(0.95, 0.76, 0.45), rimBand * 0.55 + vPulse * 0.2);
+        float alpha = (0.08 + 0.52 * fresnel + 0.24 * rimBand) * fade;
+        gl_FragColor = vec4(col * alpha * 1.35, alpha);
+      } else if (vPart > 1.5) {
+        vec3 col = mix(vec3(0.32, 0.86, 0.94), vec3(0.96, 0.76, 0.42), 0.55);
+        float alpha = (0.18 + 0.10 * vPulse) * fade;
+        gl_FragColor = vec4(col * alpha * 1.25, alpha);
+      } else {
+        vec3 col = mix(vec3(0.26, 0.82, 0.94), vec3(0.82, 0.68, 0.48), vPulse * 0.35);
+        float alpha = 0.25 * fade;
+        gl_FragColor = vec4(col * alpha * 1.25, alpha);
+      }
+    }
+  `);
+
+  // SHADER 8: Marine Snow, Golden Spores & Rising Bubbles (Camera-relative wrap so particles exist EVERYWHERE you swim!)
+  const progPart = createProgram(`
+    attribute vec3 aPos; attribute vec3 aInfo;
+    uniform mat4 uVP; uniform vec3 uCamPos; uniform float uTime; uniform float uPixelRatio;
+    varying float vAlpha; varying float vType;
+    void main() {
+      // Wrap particles into a 90x42x90 volume centered around the swimmer!
+      vec3 box = vec3(90.0, 42.0, 90.0);
+      vec3 p = aPos;
+      if (aInfo.z > 0.5) {
+        p.y += uTime * (0.75 + 0.4 * fract(aInfo.y));
+        p.x += sin(uTime * 1.4 + aInfo.y * 6.28) * 0.35;
+      } else {
+        p.x += sin(uTime * 0.26 + aInfo.y * 6.28) * 1.1;
+        p.y += cos(uTime * 0.20 + aInfo.y * 4.1) * 0.65;
+        p.z += cos(uTime * 0.24 + aInfo.y * 5.2) * 1.1;
+      }
+      vec3 rel = mod(p - uCamPos + box * 0.5, box) - box * 0.5;
+      vec3 wp = uCamPos + rel;
+      vec4 clip = uVP * vec4(wp, 1.0);
+      gl_Position = clip;
+      float dist = max(clip.w, 1.0);
+      gl_PointSize = clamp((aInfo.x * 115.0 * uPixelRatio) / dist, 1.5, 9.5);
+      vAlpha = clamp(1.0 - dist / 46.0, 0.0, 1.0) * (0.34 + 0.34 * sin(uTime * 1.3 + aInfo.y * 12.0));
+      vType = aInfo.z;
+    }
+  `, `
+    precision highp float;
+    varying float vAlpha; varying float vType;
+    void main() {
+      float r = length(gl_PointCoord - vec2(0.5));
+      if (r > 0.5) discard;
+      float soft = smoothstep(0.5, 0.08, r);
+      vec3 col = vType > 0.5 ? vec3(0.78, 0.96, 1.0) : vec3(0.58, 0.88, 0.88);
+      if (vType > 0.5) soft *= (0.45 + 0.55 * smoothstep(0.18, 0.38, r));
+      gl_FragColor = vec4(col, soft * vAlpha);
+    }
+  `);
+
+  // =========================================================================
+  // 5. CONSTRUCTING THE EXPANSIVE 300m x 300m CITY OF SWARNA-DWARAKA
+  // =========================================================================
+  const rand = mulberry32(20261123);
+  const world = new MeshBuilder();
+
+  // A. Expansive 300m x 300m Ocean Floor Terrain (110 x 110 grid)
+  {
+    const N = 104, size = 300, step = size / N, half = size * 0.5;
+    const grid = [];
+    for (let iz = 0; iz <= N; iz++) {
+      const row = [];
+      for (let ix = 0; ix <= N; ix++) {
+        const x = -half + ix * step, z = -half + iz * step;
+        row.push([x, terrainHeight(x, z), z]);
+      }
+      grid.push(row);
+    }
+    for (let iz = 0; iz < N; iz++) {
+      for (let ix = 0; ix < N; ix++) {
+        const a = grid[iz][ix], b = grid[iz][ix+1], c = grid[iz+1][ix+1], d = grid[iz+1][ix];
+        const avgY = (a[1]+b[1]+c[1]+d[1]) * 0.25;
+        const rockMix = Math.max(0, Math.min(1, (avgY - 1.5) / 8.0));
+        const col = [
+          0.26*(1-rockMix) + 0.15*rockMix,
+          0.32*(1-rockMix) + 0.22*rockMix,
+          0.31*(1-rockMix) + 0.27*rockMix
+        ];
+        world.addQuad(a, d, c, b, col, 0, 0.88, 0.96);
+      }
+    }
+  }
+
+  // B. DISTRICT I: OUTER MARITIME HARBOR, SEA-WALLS, STONE ANCHORS & SUNKEN TRADE GALLEY (z = +58..+92)
+  {
+    const basalt = [0.32, 0.34, 0.34], sandS = [0.46, 0.44, 0.38];
+    // Twin massive sea-wall breakwaters flanking the harbor mouth
+    for (let side of [-1, 1]) {
+      for (let i = 0; i < 6; i++) {
+        const wx = side * (14 + i * 7.2);
+        const wz = 72 + i * 2.2;
+        const gy = terrainHeight(wx, wz) - 1.0;
+        world.addBox(wx, gy + 3.2, wz, 6.8, 6.4, 3.4, basalt, 3, -side * 0.28, 0, 0.62);
+        if (i === 0 || i === 3) {
+          // Harbor bastion watchtower
+          world.addFrustum(wx, gy + 0.2, wz, 3.6, 3.1, 10.5, 8, sandS, 1, 0.65, 0.92);
+          world.addAmalaka(wx, gy + 10.7, wz, 2.2, 1.1, 10, [0.58, 0.52, 0.40], 2);
+          if (i === 0) world.addFrustum(wx, gy + 11.8, wz, 0.6, 0.15, 1.5, 8, [0.96, 0.78, 0.36], 4, 0.95, 1.0);
+        }
+      }
+    }
+    // Semicircular stone jetty & mooring bollards (inspired by real Dwarka finds)
+    for (let i = 0; i < 8; i++) {
+      const a = -0.7 + i * 0.34;
+      const bx = 24 + Math.cos(a) * 6.5, bz = 78 + Math.sin(a) * 6.5;
+      world.addBox(bx, terrainHeight(bx, bz) + 1.0, bz, 2.4, 2.4, 1.8, basalt, 3, -a, 0, 0.64);
+    }
+    // 7 Historically-inspired composite triangular stone anchors scattered in harbor
+    [[6, 81, 1.3, 0.4], [10, 74, 1.1, -0.7], [18, 84, 1.25, 1.1], [22, 72, 1.0, 0.2],
+     [-11, 79, 1.2, -0.5], [-16, 84, 1.05, 0.9], [14, 68, 0.95, 2.1]].forEach(([ax, az, sc, ry]) => {
+      world.addStoneAnchor(ax, terrainHeight(ax, az), az, sc, ry, 0.28);
+    });
+    // THE SUNKEN TRADE GALLEY (tilted wooden merchant shipwreck!)
+    world.addSunkenShip(13, terrainHeight(13, 78) - 0.3, 78, 0.62);
+  }
+
+  // C. GRAND CEREMONIAL ROYAL BOULEVARD (z = +64 down to -16) & KIRTI-TORANA SEA-GATE
+  {
+    world.addKirtiTorana(0, terrainHeight(0, 48) - 0.2, 48, 10.5, 14.0, 0);
+    world.addKirtiTorana(0, terrainHeight(0, 12) - 0.2, 12, 8.8, 12.0, 0);
+    // Broad stone causeway flagstones
+    for (let z = 66; z >= -16; z -= 3.2) {
+      const y = terrainHeight(0, z);
+      world.addBox(0, y + 0.14, z, 6.8 + (rand()-0.5)*0.4, 0.30, 2.7, [0.39, 0.40, 0.37], 1, 0, (rand()-0.5)*0.03, 0.82);
+    }
+    // Flanking guardian stambhas & avenue pillars
+    for (let z = 60; z >= 18; z -= 10) {
+      if (Math.abs(z - 48) < 4) continue;
+      [-6.5, 6.5].forEach((x, si) => {
+        const gy = terrainHeight(x, z);
+        if (z === 60 || z === 20) {
+          world.addBox(x, gy + 0.5, z, 2.1, 1.0, 2.1, [0.35, 0.36, 0.34], 1, 0, 0, 0.60);
+          world.addFrustum(x, gy + 1.0, z, 0.72, 0.56, 3.8, 8, [0.49, 0.46, 0.40], 2, 0.76, 0.94, Math.PI/8);
+          world.addFrustum(x, gy + 2.9, z, 0.68, 0.68, 0.30, 8, [0.38, 0.94, 0.92], 5, 0.95, 1.0, Math.PI/8);
+          world.addAmalaka(x, gy + 4.8, z, 0.68, 0.44, 10, [0.58, 0.52, 0.40], 2);
+          world.addFrustum(x, gy + 5.24, z, 0.25, 0.04, 0.72, 8, [0.88, 0.72, 0.36], 4, 0.92, 1.0);
+        } else {
+          world.addTemplePillar(x, gy, z, 6.2, 0.85, si === 1 && z === 40);
+        }
+      });
+    }
+  }
+
+  // D. DISTRICT II: THE SUNKEN BAZAAR & COURTYARD QUARTER (x = -62..-18, z = +10..+50)
+  {
+    const havelis = [
+      [-28, 38, 10, 8, 6.5, 0.05, false],
+      [-44, 42, 11, 9, 7.2, -0.08, false],
+      [-58, 34, 9, 10, 6.2, 1.52, true],
+      [-56, 18, 11, 8, 7.0, 1.48, false],
+      [-30, 18, 10, 8, 6.0, 3.10, true],
+      [-44, 12, 12, 8, 6.8, 3.14, false]
+    ];
+    havelis.forEach(([hx, hz, w, d, h, ry, ruined]) => {
+      world.addUrbanHaveli(hx, terrainHeight(hx, hz) - 0.3, hz, w, d, h, ry, ruined);
+    });
+    // Central octagonal Bazaar Chauk fountain/well at (-42, 28)
+    const wy = terrainHeight(-42, 28);
+    world.addFrustum(-42, wy, 28, 4.2, 3.8, 1.2, 8, [0.46, 0.44, 0.39], 2, 0.68, 0.90);
+    world.addFrustum(-42, wy + 1.2, 28, 1.1, 0.7, 3.4, 8, [0.56, 0.51, 0.40], 2, 0.76, 0.94);
+    world.addFrustum(-42, wy + 4.6, 28, 0.6, 0.15, 0.8, 8, [0.36, 0.94, 0.92], 5, 0.95, 1.0);
+    // East-West avenue connecting Bazaar to main boulevard
+    for (let x = -34; x <= -8; x += 3.5) {
+      world.addBox(x, terrainHeight(x, 28) + 0.12, 28, 3.0, 0.28, 5.2, [0.38, 0.39, 0.36], 1, 0, 0, 0.82);
+    }
+  }
+
+  // E. DISTRICT III: THE RAJMAHAL — ROYAL PALACE COMPLEX (x = +28..+74, z = -14..+28)
+  {
+    const px = 52, pz = 6, py = terrainHeight(px, pz);
+    const stone = [0.49, 0.46, 0.40], trim = [0.60, 0.54, 0.41], dark = [0.34, 0.35, 0.34];
+    // Grand two-tier elevated palace plinth (34m x 28m!)
+    world.addBox(px, py + 1.0, pz, 34, 2.0, 28, dark, 1, 0, 0, 0.58);
+    world.addBox(px, py + 2.4, pz, 30, 1.0, 24, stone, 2, 0, 0, 0.72);
+    // Grand western staircase descending toward the city center
+    for (let s = 0; s < 6; s++) {
+      world.addBox(px - 17.5 - (5-s)*0.75, py + s*0.42 + 0.2, pz, 0.85, 0.42, 10.5 - s*0.4, stone, 1, 0, 0, 0.70);
+    }
+    // Pillared Sabha-Mandapa Royal Audience Hall (colonnaded wings)
+    for (let ix = -2; ix <= 2; ix++) {
+      for (let iz = -2; iz <= 2; iz++) {
+        if (Math.abs(ix) < 2 && Math.abs(iz) < 2) continue;
+        const cx2 = px + ix * 5.8, cz2 = pz + iz * 4.8;
+        world.addTemplePillar(cx2, py + 2.9, cz2, 7.6, 1.0, (ix === -2 && iz === 1), stone);
+      }
+    }
+    // Roofed palace wings (north, south, east) + elevated royal balconies
+    world.addBox(px + 9.0, py + 10.7, pz, 8.5, 1.0, 22.0, trim, 2, 0, 0, 0.82);
+    world.addBox(px, py + 10.7, pz - 9.2, 24.0, 1.0, 5.2, stone, 2, 0, 0, 0.80);
+    world.addBox(px, py + 10.7, pz + 9.2, 24.0, 1.0, 5.2, stone, 2, 0, 0, 0.80);
+    // Upper palace chhatri dome pavilions on the 4 corners & central royal crown
+    [[px+10, pz-9], [px+10, pz+9], [px-10, pz-9], [px-10, pz+9]].forEach(([cx3, cz3]) => {
+      world.addShikhara(cx3, py + 11.2, cz3, 4.2, 8.2, 1);
+    });
+    // Central illuminated Royal Throne Pavilion inside the open courtyard
+    world.addBox(px + 2, py + 3.5, pz, 7.5, 1.2, 7.5, trim, 2, 0, 0, 0.80);
+    world.addFrustum(px + 2, py + 4.1, pz, 1.6, 1.1, 1.8, 8, [0.95, 0.76, 0.36], 4, 0.92, 1.0);
+    // Royal Palace Bridge / Viaduct connecting Palace to Temple Precinct!
+    world.addViaduct(px - 18, pz - 12, -0.80, -0.60, 5, 6.4, 9.2, 2);
+  }
+
+  // F. DISTRICT IV: THE GRAND TEMPLE QUARTER — MAHAMANDIRA & RANGA-MANDAPA (0, -28)
+  {
+    const ty = terrainHeight(0, -28);
+    world.addShikhara(0, ty, -28, 11.6, 25.5, 2);
+    // 4 Flanking Panchayatana Shrines
+    world.addShikhara(-15, terrainHeight(-15, -30), -30, 5.0, 12.2, 1);
+    world.addShikhara(15, terrainHeight(15, -30), -30, 5.0, 12.2, 1);
+    world.addShikhara(-13, terrainHeight(-13, -15), -15, 4.2, 10.0, 1);
+    world.addShikhara(13, terrainHeight(13, -15), -15, 4.2, 10.0, 1);
+
+    // Ranga-Mandapa Pillared Hall at (0, -6)
+    const my = terrainHeight(0, -6);
+    const stone = [0.47, 0.44, 0.39], trim = [0.58, 0.51, 0.40];
+    world.addBox(0, my + 0.3, -6, 12.8, 0.6, 11.0, [0.34, 0.35, 0.33], 1, 0, 0, 0.62);
+    world.addBox(0, my + 0.72, -6, 11.4, 0.3, 9.8, stone, 2, 0, 0, 0.78);
+    [[-4.8,-10],[-1.6,-10],[1.6,-10],[4.8,-10],[-4.8,-6],[4.8,-6],[-4.8,-2],[-1.6,-2],[1.6,-2],[4.8,-2]].forEach(([px, pz], idx) => {
+      world.addTemplePillar(px, my + 0.85, pz, 6.4, 0.9, idx === 3 || idx === 5, stone);
+    });
+    world.addBox(-3.2, my + 7.4, -6, 3.8, 0.65, 9.0, stone, 2, 0, 0, 0.78);
+    world.addBox(0, my + 7.5, -8.8, 6.6, 0.65, 2.5, trim, 2, 0, 0, 0.82);
+    world.addBox(-1.6, my + 8.3, -6.8, 5.4, 0.85, 5.6, trim, 2, 0, 0, 0.86);
+    world.addBox(-1.6, my + 9.1, -6.8, 3.2, 0.7, 3.4, trim, 2, 0, 0, 0.92);
+    world.addFrustum(0, my + 0.88, -6, 1.4, 1.0, 0.65, 8, trim, 2, 0.75, 0.95);
+    world.addFrustum(0, my + 1.53, -6, 0.65, 0.25, 0.55, 8, [0.40, 0.94, 0.92], 5, 0.95, 1.0);
+  }
+
+  // G. DISTRICT V: THE SUNKEN KUNDA STEPWELL (-46, -22)
+  {
+    const kx = -46, kz = -22, ky = -3.2;
+    const stone = [0.43, 0.42, 0.38], trim = [0.54, 0.49, 0.40];
+    for (let t = 0; t < 5; t++) {
+      const w = 16.5 - t * 2.4, y = ky + 3.2 - t * 0.65, th = 1.25;
+      world.addBox(kx, y, kz - w*0.5, w + th, 0.65, th, t%2===0 ? stone : trim, 1, 0, 0, 0.68 + t*0.04);
+      world.addBox(kx, y, kz + w*0.5, w + th, 0.65, th, t%2===0 ? stone : trim, 1, 0, 0, 0.68 + t*0.04);
+      world.addBox(kx - w*0.5, y, kz, th, 0.65, w - th, t%2===0 ? stone : trim, 1, 0, 0, 0.68 + t*0.04);
+      world.addBox(kx + w*0.5, y, kz, th, 0.65, w - th, t%2===0 ? stone : trim, 1, 0, 0, 0.68 + t*0.04);
+    }
+    [[-8.4,-8.4],[8.4,-8.4],[-8.4,8.4],[8.4,8.4]].forEach(([ox, oz]) => {
+      world.addShikhara(kx + ox, ky + 3.5, kz + oz, 2.6, 5.8, 1);
+    });
+    world.addFrustum(kx, ky + 0.1, kz, 2.2, 1.1, 1.0, 8, [0.25, 0.95, 0.94], 5, 0.92, 1.0);
+    // Western Viaduct leading from Temple Precinct to Kunda & Grotto
+    world.addViaduct(-22, -28, -0.78, -0.62, 5, 6.8, 7.8, 3);
+  }
+
+  // H. DISTRICT VI: ABYSSAL GARDEN, NATURAL ROCK ARCHES, VIOLET GROTTO & NORTHERN OBSERVATORY
+  {
+    // Monumental natural sea-arches framing the Abyssal Garden canyon (-58, -72)
+    world.addRockArch(-54, terrainHeight(-54, -60) - 1.5, -60, 24, 16, 0.45);
+    world.addRockArch(-66, terrainHeight(-66, -82) - 1.5, -82, 28, 19, -0.35);
+    world.addRockArch(-38, terrainHeight(-38, -76) - 1.5, -76, 18, 13, 1.15);
+
+    // Sculpted Hollow Ribbed Barrel Sponges & Glowing Violet Coral Mounds in the Grotto
+    const grottoSpots = [[-58,-72,1.3],[-50,-68,1.05],[-65,-76,1.4],[-54,-80,1.15],[-62,-64,1.25],[-48,-76,0.95],[-56,-62,1.1]];
+    grottoSpots.forEach(([gx, gz, sc], idx) => {
+      const gy = terrainHeight(gx, gz) - 0.15;
+      const h = (2.2 + (idx % 3) * 0.55) * sc;
+      const rBot = 1.05 * sc, rMid = 1.32 * sc, rTop = 0.92 * sc;
+      // Lower & upper barrel curvature with glowing magenta rim and dark hollow interior cup
+      world.addFrustum(gx, gy, gz, rBot, rMid, h * 0.48, 12, [0.36, 0.14, 0.48], 3, 0.58, 0.85);
+      world.addFrustum(gx, gy + h * 0.48, gz, rMid, rTop, h * 0.44, 12, [0.64, 0.22, 0.82], 6, 0.82, 1.0);
+      // Dark recessed sponge cavity at top
+      world.addFrustum(gx, gy + h * 0.90, gz, rTop * 0.68, rTop * 0.52, 0.16, 10, [0.06, 0.04, 0.12], 3, 0.25, 0.35);
+    });
+
+    // Northern Sunken Astronomical Observatory Ring (18, -74) overlooking the abyssal trench
+    const ox = 18, oz = -74, oy = terrainHeight(ox, oz);
+    world.addFrustum(ox, oy, oz, 12.0, 11.4, 1.0, 16, [0.36, 0.37, 0.36], 1, 0.65, 0.88);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const px = ox + Math.cos(a) * 9.8, pz = oz + Math.sin(a) * 9.8;
+      world.addTemplePillar(px, oy + 1.0, pz, 7.5 + (i%3)*1.2, 0.82, i%4 === 1);
+    }
+    world.addFrustum(ox, oy + 1.0, oz, 2.0, 1.2, 2.4, 8, [0.58, 0.52, 0.40], 2, 0.78, 0.96);
+    world.addFrustum(ox, oy + 3.4, oz, 0.9, 0.1, 2.0, 8, [0.95, 0.78, 0.36], 4, 0.95, 1.0);
+  }
+
+  // I. DISTANT SUBMERGED CITY SKYLINE & SCATTERED RUINS (Vast Sense of Scale)
+  [[-42,-96,8.5,22],[0,-102,10.5,27],[44,-92,8.8,23],[84,-52,7.8,20],[-86,-34,7.4,19],[86,44,7.0,17],[-84,56,7.2,18]].forEach(([sx, sz, sw, sh]) => {
+    world.addShikhara(sx, terrainHeight(sx, sz) - 1.2, sz, sw, sh, 1);
+  });
+
+  // Scattered fallen pillars & mossy seabed boulders across the 300m map
+  for (let i = 0; i < 130; i++) {
+    const rx = (rand() - 0.5) * 230, rz = (rand() - 0.5) * 230;
+    if (Math.abs(rx) < 8 && rz > -34 && rz < 70) continue;
+    const gy = terrainHeight(rx, rz);
+    const s = 0.8 + rand() * 2.6;
+    const col = [0.22 + rand()*0.11, 0.27 + rand()*0.10, 0.29 + rand()*0.08];
+    world.addBox(rx, gy + s*0.32, rz, s*1.35, s*0.75, s, col, 3, rand()*Math.PI, (rand()-0.5)*0.35, 0.64);
+  }
+
+  const worldMesh = world.build(gl);
+
+  // =========================================================================
+  // 6. TOWERING KELP FORESTS, SEA-LOTUSES & VIOLET CORAL GARDENS
+  // =========================================================================
+  const floraPos = [], floraCol = [], floraInfo = [];
+  function addKelpStrand(x, y, z, h, segs, phase, colBase, colTip, width = 0.22) {
+    const rot = phase * 2.1;
+    const dx = Math.cos(rot) * width, dz = Math.sin(rot) * width;
+    const lx = -Math.sin(rot), lz = Math.cos(rot);
+    for (let i = 0; i < segs; i++) {
+      const t0 = i/segs, t1 = (i+1)/segs;
+      const curve0 = Math.sin(t0 * 2.6 + phase) * 0.35 * t0;
+      const curve1 = Math.sin(t1 * 2.6 + phase) * 0.35 * t1;
+      const cx0 = x + lx * curve0, cz0 = z + lz * curve0;
+      const cx1 = x + lx * curve1, cz1 = z + lz * curve1;
+      const y0 = y + t0*h, y1 = y + t1*h;
+      const s0 = 0.85 - t0*0.55, s1 = 0.85 - t1*0.55;
+      const c0 = V3.lerp(colBase, colTip, t0), c1 = V3.lerp(colBase, colTip, t1);
+      // Curved central stalk
+      const p0 = [cx0 - dx*s0, y0, cz0 - dz*s0], p1 = [cx0 + dx*s0, y0, cz0 + dz*s0];
+      const p2 = [cx1 + dx*s1, y1, cz1 + dz*s1], p3 = [cx1 - dx*s1, y1, cz1 - dz*s1];
+      floraPos.push(...p0, ...p1, ...p2, ...p0, ...p2, ...p3);
+      floraCol.push(...c0, ...c0, ...c1, ...c0, ...c1, ...c1);
+      floraInfo.push(t0, phase, t0, phase, t1, phase, t0, phase, t1, phase, t1, phase);
+      // Alternating organic side leaf blades along the kelp stalk
+      if (i > 0) {
+        const side = (i % 2 === 0) ? 1 : -1;
+        const leafLen = (0.55 + 0.45 * (1.0 - t0)) * (h * 0.14);
+        const midX = (cx0 + cx1)*0.5, midY = (y0 + y1)*0.5, midZ = (cz0 + cz1)*0.5;
+        const tip = [midX + (dx*2.4 + lx*0.5)*side*leafLen, midY + leafLen*0.55, midZ + (dz*2.4 + lz*0.5)*side*leafLen];
+        const bA = [cx0, y0, cz0], bB = [cx1, y1, cz1];
+        floraPos.push(...bA, ...bB, ...tip);
+        floraCol.push(...c0, ...c1, ...colTip);
+        floraInfo.push(t0, phase, t1, phase, Math.min(1, t1 + 0.15), phase);
+      }
+    }
+  }
+  function addSeaLotus(cx, cy, cz, scale, palette, phase) {
+    const cInner = palette === 'gold' ? [1.0, 0.82, 0.38] : palette === 'violet' ? [0.92, 0.45, 1.0] : [0.36, 0.98, 0.96];
+    const cOuter = palette === 'gold' ? [0.40, 0.26, 0.12] : palette === 'violet' ? [0.34, 0.10, 0.48] : [0.07, 0.30, 0.40];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + phase;
+      const ca = Math.cos(a), sa = Math.sin(a), px = -sa*0.22*scale, pz = ca*0.22*scale;
+      const root = [cx, cy + 0.05, cz];
+      const mL = [cx + ca*0.48*scale - px, cy + 0.36*scale, cz + sa*0.48*scale - pz];
+      const mR = [cx + ca*0.48*scale + px, cy + 0.36*scale, cz + sa*0.48*scale + pz];
+      const tip = [cx + ca*0.90*scale, cy + 0.60*scale, cz + sa*0.90*scale];
+      floraPos.push(...root, ...mL, ...mR, ...mL, ...tip, ...mR);
+      floraCol.push(...cOuter, ...cInner, ...cInner, ...cInner, ...cInner, ...cInner);
+      floraInfo.push(0, phase, 0.35, phase, 0.35, phase, 0.35, phase, 0.78, phase, 0.35, phase);
+    }
+  }
+  function addCoralFan(cx, cy, cz, scale, cBase, cTip, phase) {
+    for (let b = 0; b < 5; b++) {
+      const a = (b / 5) * Math.PI * 2 + phase;
+      const h = (0.95 + (b%3)*0.38) * scale, lean = 0.50 * scale;
+      const px = -Math.sin(a)*0.18*scale, pz = Math.cos(a)*0.18*scale;
+      floraPos.push(cx-px, cy, cz-pz, cx+px, cy, cz+pz, cx+Math.cos(a)*lean, cy+h, cz+Math.sin(a)*lean);
+      floraCol.push(...cBase, ...cBase, ...cTip);
+      floraInfo.push(0, phase, 0, phase, 0.75, phase);
+    }
+  }
+
+  // Dense Kelp Cathedrals & Bioluminescent Coral Beds across all 6 districts!
+  const floraZones = [
+    // [x, z, radius, count, tallKelpRatio, isVioletGrotto]
+    [-58, -72, 26, 130, 0.55, true],   // Abyssal Garden & Violet Grotto (HUGE kelp & violet coral!)
+    [-46, -22, 16, 48, 0.35, false],   // Sunken Kunda
+    [-42, 28, 22, 55, 0.42, false],    // Sunken Bazaar overgrown courtyards
+    [52, 6, 24, 48, 0.35, false],      // Royal Palace terraced gardens
+    [14, 76, 22, 60, 0.55, false],     // Maritime Harbor & Shipwreck kelp forest
+    [-20, 62, 18, 52, 0.65, false],    // Western Harbor kelp forest
+    [0, 30, 18, 38, 0.35, false],      // Flanking Grand Avenue
+    [0, -14, 22, 42, 0.35, false],     // Temple Precinct perimeter
+    [22, -62, 22, 55, 0.60, false]     // Northern Observatory kelp beds
+  ];
+  floraZones.forEach(([zx, zz, rad, count, kelpRatio, isViolet]) => {
+    for (let i = 0; i < count; i++) {
+      const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * rad;
+      const x = zx + Math.cos(a)*r, z = zz + Math.sin(a)*r;
+      if (Math.abs(x) < 4.5 && z > -18 && z < 66) continue;
+      const y = terrainHeight(x, z) - 0.15;
+      const phase = rand() * 6.28;
+      const roll = rand();
+      if (roll < kelpRatio) {
+        // Towering Abyssal Garden kelp stalks (up to 12m tall in the grotto!)
+        const h = isViolet ? (4.5 + rand() * 8.5) : (2.6 + rand() * 5.2);
+        const blades = 2 + (rand() > 0.5 ? 1 : 0);
+        for (let b = 0; b < blades; b++) {
+          const ph = phase + b * 2.1;
+          addKelpStrand(x + Math.cos(ph)*0.25, y, z + Math.sin(ph)*0.25, h*(0.75+b*0.16), 6, ph,
+            [0.03, 0.16, 0.18], isViolet ? [0.22, 0.62, 0.72] : [0.15, 0.56, 0.54], 0.26);
+        }
+      } else if (roll < kelpRatio + 0.32) {
+        const pal = isViolet ? (rand() < 0.65 ? 'violet' : 'cyan') : (rand() < 0.38 ? 'gold' : 'cyan');
+        addSeaLotus(x, y, z, 0.75 + rand() * 0.95, pal, phase);
+      } else {
+        const cBase = isViolet ? [0.26, 0.08, 0.36] : [0.06, 0.24, 0.30];
+        const cTip = isViolet ? [0.95, 0.42, 1.0] : (rand() < 0.35 ? [0.96, 0.74, 0.36] : [0.30, 0.94, 0.94]);
+        addCoralFan(x, y, z, 0.85 + rand() * 1.25, cBase, cTip, phase);
+      }
+    }
+  });
+
+  const floraBufs = {
+    pos: gl.createBuffer(), col: gl.createBuffer(), info: gl.createBuffer(),
+    count: floraPos.length / 3
+  };
+  gl.bindBuffer(gl.ARRAY_BUFFER, floraBufs.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(floraPos), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, floraBufs.col); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(floraCol), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, floraBufs.info); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(floraInfo), gl.STATIC_DRAW);
+
+  // =========================================================================
+  // 7. VOLUMETRIC GOD RAYS ACROSS ALL 6 DISTRICTS
+  // =========================================================================
+  const rayPos = [], rayUv = [], rayPhase = [];
+  const sunDirVec = V3.norm([0.28, 0.92, 0.22]);
+  const raySpecs = [
+    [0, -26, 20, 48, 0.0],    // Great Shikhara
+    [0, 12, 16, 40, 1.4],     // Kirti-Torana
+    [0, 48, 16, 40, 2.5],     // Outer Sea-Gate
+    [13, 78, 18, 42, 3.2],    // Sunken Trade Galley
+    [-42, 28, 18, 42, 4.1],   // Sunken Bazaar
+    [52, 6, 22, 46, 0.9],     // Royal Palace
+    [-46, -22, 16, 42, 5.2],  // Sunken Kunda
+    [-58, -72, 24, 48, 2.1],  // Abyssal Garden Grotto
+    [18, -74, 18, 44, 3.8],   // Northern Observatory
+    [-22, -4, 16, 40, 1.8],
+    [24, 34, 16, 40, 4.7]
+  ];
+  raySpecs.forEach(([rx, rz, width, height, ph]) => {
+    for (let k = 0; k < 2; k++) {
+      const ang = k * Math.PI * 0.5 + ph * 0.3;
+      const dx = Math.cos(ang)*width*0.5, dz = Math.sin(ang)*width*0.5;
+      const bY = -3.0, tY = bY + height;
+      const sx = sunDirVec[0]*height*0.44, sz = sunDirVec[2]*height*0.44;
+      const p0 = [rx-dx, bY, rz-dz], p1 = [rx+dx, bY, rz+dz];
+      const p2 = [rx+dx*0.65+sx, tY, rz+dz*0.65+sz], p3 = [rx-dx*0.65+sx, tY, rz-dz*0.65+sz];
+      rayPos.push(...p0, ...p1, ...p2, ...p0, ...p2, ...p3);
+      rayUv.push(0,0, 1,0, 1,1, 0,0, 1,1, 0,1);
+      rayPhase.push(ph, ph, ph, ph, ph, ph);
+    }
+  });
+  const rayBufs = { pos: gl.createBuffer(), uv: gl.createBuffer(), phase: gl.createBuffer(), count: rayPos.length/3 };
+  gl.bindBuffer(gl.ARRAY_BUFFER, rayBufs.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rayPos), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, rayBufs.uv); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rayUv), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, rayBufs.phase); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rayPhase), gl.STATIC_DRAW);
+
+  // =========================================================================
+  // 8. MARINE FAUNA: 280 FISH + 6 GIANT GLIDING MANTA RAYS + 24 JELLYFISH
+  // =========================================================================
+  const fishPos = [], fishCenter = [], fishParams = [];
+  const fishTemplate = [
+    [0,0.01,0.58],[0.09,0.04,0.18],[0,0.15,0.12], [0,0.01,0.58],[0,-0.11,0.14],[0.09,0.04,0.18],
+    [0.09,0.04,0.18],[0,0.15,0.12],[0,0.10,-0.25], [0.09,0.04,0.18],[0,0.10,-0.25],[0.06,0.01,-0.28],
+    [0.09,0.04,0.18],[0.06,0.01,-0.28],[0,-0.11,0.14], [0.06,0.01,-0.28],[0,-0.08,-0.25],[0,-0.11,0.14],
+    [0.06,0.01,-0.28],[0,0.10,-0.25],[0,0,-0.58], [0.06,0.01,-0.28],[0,0,-0.58],[0,-0.08,-0.25],
+    [0,0.01,0.58],[0,0.15,0.12],[-0.09,0.04,0.18], [0,0.01,0.58],[-0.09,0.04,0.18],[0,-0.11,0.14],
+    [-0.09,0.04,0.18],[0,0.10,-0.25],[0,0.15,0.12], [-0.09,0.04,0.18],[-0.06,0.01,-0.28],[0,0.10,-0.25],
+    [-0.09,0.04,0.18],[0,-0.11,0.14],[-0.06,0.01,-0.28], [-0.06,0.01,-0.28],[0,-0.11,0.14],[0,-0.08,-0.25],
+    [-0.06,0.01,-0.28],[0,0,-0.58],[0,0.10,-0.25], [-0.06,0.01,-0.28],[0,-0.08,-0.25],[0,0,-0.58],
+    [0,0.14,0.10],[0,0.24,-0.10],[0,0.09,-0.22],
+    [0,0,-0.50],[0,0.19,-0.88],[0,0.02,-0.68], [0,0,-0.50],[0,-0.02,-0.68],[0,-0.18,-0.88]
+  ];
+  [
+    { c: [12, 8.5, 76], r: 12, count: 50, speed: 0.22 },   // Harbor shipwreck shoal
+    { c: [-40, 8.0, 28], r: 14, count: 45, speed: -0.20 }, // Bazaar shoal
+    { c: [50, 12.0, 6], r: 15, count: 45, speed: 0.18 },   // Royal Palace shoal
+    { c: [0, 15.0, -26], r: 15, count: 55, speed: -0.19 }, // Great Shikhara shoal
+    { c: [-46, 6.5, -22], r: 10, count: 35, speed: 0.25 }, // Kunda shoal
+    { c: [-56, 10.5, -70], r: 16, count: 50, speed: 0.21 } // Abyssal Garden shoal
+  ].forEach((sh) => {
+    for (let i = 0; i < sh.count; i++) {
+      const cx = sh.c[0]+(rand()-0.5)*3, cy = sh.c[1]+(rand()-0.5)*3, cz = sh.c[2]+(rand()-0.5)*3;
+      const rad = sh.r + (rand()-0.5)*4, spd = sh.speed*(0.88+rand()*0.24), ph = rand()*6.28, sc = 0.24+rand()*0.22;
+      for (let v = 0; v < fishTemplate.length; v++) {
+        fishPos.push(...fishTemplate[v]); fishCenter.push(cx, cy, cz); fishParams.push(rad, spd, ph, sc);
+      }
+    }
+  });
+  const fishBufs = { pos: gl.createBuffer(), center: gl.createBuffer(), params: gl.createBuffer(), count: fishPos.length/3 };
+  gl.bindBuffer(gl.ARRAY_BUFFER, fishBufs.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(fishPos), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, fishBufs.center); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(fishCenter), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, fishBufs.params); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(fishParams), gl.STATIC_DRAW);
+
+  // 6 Giant Gliding Manta Rays soaring overhead across the kingdom!
+  const mantaPos = [], mantaCenter = [], mantaParams = [];
+  const mantaTemplate = [
+    // Sweeping diamond wings (top + bottom surfaces) & whip tail
+    [0,0.08,1.1],[1.9,0.02,0.1],[0,0.14,-0.3], [0,0.14,-0.3],[1.9,0.02,0.1],[0,0.04,-1.2],
+    [0,0.08,1.1],[0,0.14,-0.3],[-1.9,0.02,0.1], [0,0.14,-0.3],[0,0.04,-1.2],[-1.9,0.02,0.1],
+    // Underside
+    [0,-0.08,1.1],[0,-0.12,-0.3],[1.9,-0.02,0.1], [0,-0.12,-0.3],[0,-0.04,-1.2],[1.9,-0.02,0.1],
+    [0,-0.08,1.1],[-1.9,-0.02,0.1],[0,-0.12,-0.3], [0,-0.12,-0.3],[-1.9,-0.02,0.1],[0,-0.04,-1.2],
+    // Cephalic head fins
+    [0.25,0.02,1.0],[0.45,0.0,1.55],[0.15,-0.02,1.0], [-0.25,0.02,1.0],[-0.15,-0.02,1.0],[-0.45,0.0,1.55],
+    // Long whip tail
+    [0.05,0,-1.15],[-0.05,0,-1.15],[0,0,-3.2]
+  ];
+  [
+    [0, 23, 24, 34, 0.08, 0.0, 2.2],
+    [-46, 21, -56, 26, -0.09, 1.5, 2.5],
+    [42, 24, 8, 28, 0.075, 2.9, 2.3],
+    [10, 20, 74, 24, -0.085, 4.1, 2.0],
+    [-26, 25, 16, 30, 0.07, 5.2, 2.4],
+    [0, 27, -42, 36, -0.065, 0.8, 2.8]
+  ].forEach(([cx, cy, cz, r, spd, ph, sc]) => {
+    for (let v = 0; v < mantaTemplate.length; v++) {
+      mantaPos.push(...mantaTemplate[v]); mantaCenter.push(cx, cy, cz); mantaParams.push(r, spd, ph, sc);
+    }
+  });
+  const mantaBufs = { pos: gl.createBuffer(), center: gl.createBuffer(), params: gl.createBuffer(), count: mantaPos.length/3 };
+  gl.bindBuffer(gl.ARRAY_BUFFER, mantaBufs.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mantaPos), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, mantaBufs.center); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mantaCenter), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, mantaBufs.params); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mantaParams), gl.STATIC_DRAW);
+
+  // 24 Ethereal Fresnel Jellyfish across the map
+  const jellyPos = [], jellyCenter = [], jellyParams = [];
+  const jellySpots = [
+    [-8,11,56,0.9],[10,12,50,0.8],[16,10,74,0.85],[-14,10,80,0.75],
+    [-38,11,32,0.95],[-48,9,20,0.82],[44,14,14,1.0],[58,15,-2,0.88],
+    [-8,14,-16,1.05],[10,16,-20,0.85],[-42,10,-20,0.95],[-52,12,-28,0.8],
+    [-54,11,-66,1.15],[-64,13,-76,1.05],[-50,9,-78,0.9],[-60,15,-60,0.95],
+    [14,13,-68,0.9],[24,14,-78,0.85],[0,13,28,0.78],[-18,12,10,0.85],
+    [22,12,22,0.88],[32,14,-14,0.92],[-28,13,-44,0.9],[6,16,-48,1.0]
+  ];
+  jellySpots.forEach(([jx, jy, jz, sc], idx) => {
+    const ph = idx * 1.27;
+    const segs = 14, rings = 5;
+    for (let r = 0; r < rings; r++) {
+      const a0 = (r/rings)*Math.PI*0.5, a1 = ((r+1)/rings)*Math.PI*0.5;
+      const y0 = Math.sin(a0)*0.78, rad0 = Math.cos(a0)*0.88, y1 = Math.sin(a1)*0.78, rad1 = Math.cos(a1)*0.88;
+      for (let s = 0; s < segs; s++) {
+        const t0 = (s/segs)*Math.PI*2, t1 = ((s+1)/segs)*Math.PI*2;
+        const p0=[Math.cos(t0)*rad0,y0,Math.sin(t0)*rad0], p1=[Math.cos(t1)*rad0,y0,Math.sin(t1)*rad0];
+        const p2=[Math.cos(t1)*rad1,y1,Math.sin(t1)*rad1], p3=[Math.cos(t0)*rad1,y1,Math.sin(t0)*rad1];
+        [p0,p1,p2,p0,p2,p3].forEach(pt => { jellyPos.push(...pt); jellyCenter.push(jx,jy,jz); jellyParams.push(sc,ph,0); });
+      }
+    }
+    for (let a = 0; a < 4; a++) {
+      const ang = (a/4)*Math.PI*2 + 0.4, ox = Math.cos(ang)*0.14, oz = Math.sin(ang)*0.14, wA = 0.08;
+      for (let k = 0; k < 4; k++) {
+        const y0 = 0.34-k*0.28, y1 = 0.34-(k+1)*0.28, w0 = wA*(1-k*0.16), w1 = wA*(1-(k+1)*0.16);
+        [[ox-w0,y0,oz],[ox+w0,y0,oz],[ox+w1,y1,oz],[ox-w0,y0,oz],[ox+w1,y1,oz],[ox-w1,y1,oz]].forEach(pt => {
+          jellyPos.push(...pt); jellyCenter.push(jx,jy,jz); jellyParams.push(sc, ph+a*0.5, 2);
+        });
+      }
+    }
+    for (let t = 0; t < 7; t++) {
+      const ta = (t/7)*Math.PI*2, tx = Math.cos(ta)*0.42, tz = Math.sin(ta)*0.42, w = 0.03;
+      for (let k = 0; k < 5; k++) {
+        const y0 = -k*0.48, y1 = -(k+1)*0.48, tp = 1 - (k/5)*0.55;
+        [[tx-w*tp,y0,tz],[tx+w*tp,y0,tz],[tx+w*tp*0.7,y1,tz],[tx-w*tp,y0,tz],[tx+w*tp*0.7,y1,tz],[tx-w*tp*0.7,y1,tz]].forEach(pt => {
+          jellyPos.push(...pt); jellyCenter.push(jx,jy,jz); jellyParams.push(sc, ph+t*0.35, 1);
+        });
+      }
+    }
+  });
+  const jellyBufs = { pos: gl.createBuffer(), center: gl.createBuffer(), params: gl.createBuffer(), count: jellyPos.length/3 };
+  gl.bindBuffer(gl.ARRAY_BUFFER, jellyBufs.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(jellyPos), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, jellyBufs.center); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(jellyCenter), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, jellyBufs.params); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(jellyParams), gl.STATIC_DRAW);
+
+  // 1,000 Infinite-Volume Marine Snow & Rising Bubbles
+  const partPos = [], partInfo = [];
+  for (let i = 0; i < 1000; i++) {
+    const isB = i < 240;
+    partPos.push((rand()-0.5)*90, rand()*42, (rand()-0.5)*90);
+    partInfo.push(isB ? 0.45+rand()*0.75 : 0.35+rand()*0.65, rand(), isB ? 1.0 : 0.0);
+  }
+  const partBufs = { pos: gl.createBuffer(), info: gl.createBuffer(), count: partPos.length/3 };
+  gl.bindBuffer(gl.ARRAY_BUFFER, partBufs.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(partPos), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, partBufs.info); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(partInfo), gl.STATIC_DRAW);
+
+  const skyQuad = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, skyQuad);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+
+  // =========================================================================
+  // 9. FIRST-PERSON FREE-SWIM ENGINE + COLLISION + FAST-TRAVEL
+  // =========================================================================
+  const state = {
+    time: 0,
+    menuOpen: true,
+    quality: 'med', // low=0.75, med=1.25, high=2.0 max dpr
+    // Swimmer position & orientation (starts in Outer Harbor looking toward the Grand City!)
+    pos: [2.0, 11.5, 98.0],
+    vel: [0, 0, 0],
+    yaw: -0.12,   // 0 = looking -Z (North toward Temple)
+    pitch: -0.10,
+    targetYaw: -0.12,
+    targetPitch: -0.10,
+    // Smooth fast-travel glide
+    travel: null,
+    keys: new Set(),
+    hoveredDistrict: null,
+    selectedDistrict: null,
+    currentDistrictId: 'harbor',
+    zenMode: false,
+    audioOn: false
+  };
+
+  // =========================================================================
+  // 10. PROCEDURAL WEB AUDIO: DEEP OCEAN RUMBLE + DISTANT WHALE CALLS + CHIMES
+  // =========================================================================
+  let audioCtx = null, masterGain = null, nextWhaleTime = 0;
+  function initAudio() {
+    if (audioCtx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.0001;
+    masterGain.connect(audioCtx.destination);
+
+    // Low-pass filtered underwater hydrophone rumble
+    const bufSize = audioCtx.sampleRate * 3;
+    const nBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const data = nBuf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < bufSize; i++) {
+      last = (last + 0.024 * (Math.random()*2 - 1)) / 1.024;
+      data[i] = last * 3.2;
+    }
+    const nSrc = audioCtx.createBufferSource();
+    nSrc.buffer = nBuf; nSrc.loop = true;
+    const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 170;
+    const nG = audioCtx.createGain(); nG.gain.value = 0.42;
+    nSrc.connect(lp); lp.connect(nG); nG.connect(masterGain); nSrc.start();
+
+    // Soft oceanic harmonic drone
+    [55.0, 82.41, 110.0].forEach((f, idx) => {
+      const osc = audioCtx.createOscillator(); osc.type = 'sine'; osc.frequency.value = f;
+      const g = audioCtx.createGain(); g.gain.value = idx === 0 ? 0.09 : 0.045;
+      osc.connect(g); g.connect(masterGain); osc.start();
+    });
+    nextWhaleTime = audioCtx.currentTime + 3.0;
+  }
+
+  function triggerWhaleCall() {
+    if (!state.audioOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    const lp = audioCtx.createBiquadFilter();
+    osc.type = 'triangle';
+    const baseF = 115 + Math.random() * 55;
+    osc.frequency.setValueAtTime(baseF, now);
+    osc.frequency.exponentialRampToValueAtTime(baseF * 1.42, now + 1.4);
+    osc.frequency.exponentialRampToValueAtTime(baseF * 0.72, now + 3.8);
+    lp.type = 'lowpass'; lp.frequency.value = 280;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.055, now + 0.9);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 4.1);
+    osc.connect(lp); lp.connect(g); g.connect(masterGain);
+    osc.start(now); osc.stop(now + 4.2);
+  }
+
+  function playChime() {
+    if (!state.audioOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    [392.0, 523.25, 659.25].forEach((f, i) => {
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(f, now + i*0.08);
+      g.gain.setValueAtTime(0.0001, now + i*0.08);
+      g.gain.exponentialRampToValueAtTime(0.05, now + i*0.08 + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + i*0.08 + 1.3);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now + i*0.08); osc.stop(now + i*0.08 + 1.4);
+    });
+  }
+
+  function toggleAudio() {
+    initAudio();
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    state.audioOn = !state.audioOn;
+    const now = audioCtx.currentTime;
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setTargetAtTime(state.audioOn ? 0.55 : 0.0001, now, 0.35);
+    document.getElementById('btnAudio').classList.toggle('active', state.audioOn);
+    document.getElementById('audioWave').setAttribute('opacity', state.audioOn ? '1' : '0.35');
+  }
+
+  // =========================================================================
+  // 11. UI, DISTRICT BEACONS, FAST-TRAVEL & LIVE SONAR RADAR
+  // =========================================================================
+  const beaconsLayer = document.getElementById('beaconsLayer');
+  const waypointNav = document.getElementById('waypointNav');
+  const lorePanel = document.getElementById('lorePanel');
+  const startMenu = document.getElementById('startMenu');
+  const reticle = document.getElementById('reticle');
+  const districtToast = document.getElementById('districtToast');
+  const radarCanvas = document.getElementById('radarCanvas');
+  const radarCtx = radarCanvas.getContext('2d');
+  const beaconEls = [], wpEls = [];
+  let toastTimer = null;
+
+  function showDistrictToast(name) {
+    districtToast.textContent = name;
+    districtToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => districtToast.classList.remove('show'), 2600);
+  }
+
+  DISTRICTS.forEach((d) => {
+    const b = document.createElement('div');
+    b.className = 'beacon'; b.dataset.id = d.id;
+    b.innerHTML = `<div class="beacon-ring"></div><div class="beacon-label">${d.num} &middot; ${d.name}</div>`;
+    b.addEventListener('mouseenter', () => { state.hoveredDistrict = d; });
+    b.addEventListener('mouseleave', () => { if (state.hoveredDistrict === d) state.hoveredDistrict = null; });
+    b.addEventListener('click', (e) => { e.stopPropagation(); openLore(d, true); });
+    beaconsLayer.appendChild(b);
+    beaconEls.push({ el: b, d });
+
+    const btn = document.createElement('button');
+    btn.className = 'wp-btn'; btn.dataset.id = d.id;
+    btn.innerHTML = `${d.num} <span class="wp-name">&middot; ${d.short}</span>`;
+    btn.addEventListener('click', () => travelToDistrict(d, true));
+    waypointNav.appendChild(btn);
+    wpEls.push({ el: btn, d });
+  });
+
+  function openLore(d, withGlide = false) {
+    closeMenu();
+    state.selectedDistrict = d;
+    document.getElementById('loreTag').textContent = d.tag;
+    document.getElementById('loreTitle').textContent = d.name;
+    document.getElementById('loreDepth').textContent = 'Depth ' + d.depth;
+    document.getElementById('loreEra').textContent = d.era;
+    document.getElementById('loreQuote').textContent = d.quote;
+    document.getElementById('loreBody').textContent = d.body;
+    document.getElementById('loreHistory').textContent = d.history;
+    lorePanel.classList.add('open');
+    wpEls.forEach(w => w.el.classList.toggle('active', w.d === d));
+    if (withGlide) startTravel(d);
+    playChime();
+  }
+
+  function closeLore() {
+    state.selectedDistrict = null;
+    lorePanel.classList.remove('open');
+    wpEls.forEach(w => w.el.classList.remove('active'));
+  }
+
+  function startTravel(d) {
+    state.travel = {
+      startPos: [...state.pos],
+      endPos: [...d.spawnPos],
+      startYaw: state.targetYaw,
+      endYaw: d.spawnYaw,
+      startPitch: state.targetPitch,
+      endPitch: d.spawnPitch,
+      t: 0
+    };
+  }
+
+  function travelToDistrict(d, showLorePanel = true) {
+    closeMenu();
+    startTravel(d);
+    if (showLorePanel) openLore(d, false);
+    else showDistrictToast(d.name);
+  }
+
+  function closeMenu() {
+    if (!state.menuOpen) return;
+    state.menuOpen = false;
+    startMenu.classList.add('hidden');
+    canvas.classList.remove('menu-blur');
+    reticle.classList.add('visible');
+  }
+
+  function openMenu() {
+    state.menuOpen = true;
+    startMenu.classList.remove('hidden');
+    canvas.classList.add('menu-blur');
+    reticle.classList.remove('visible');
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+  }
+
+  function resetSwimmer() {
+    closeMenu(); closeLore();
+    state.travel = null;
+    state.pos = [2.0, 11.5, 98.0];
+    state.vel = [0, 0, 0];
+    state.yaw = state.targetYaw = -0.12;
+    state.pitch = state.targetPitch = -0.10;
+    showDistrictToast('Maritime Harbor Entrance');
+  }
+
+  function toggleZen() {
+    state.zenMode = !state.zenMode;
+    document.getElementById('hud').classList.toggle('zen-hidden', state.zenMode);
+    beaconsLayer.classList.toggle('zen-hidden', state.zenMode);
+    document.getElementById('zenRestore').classList.toggle('visible', state.zenMode);
+  }
+
+  document.getElementById('btnDiveIn').addEventListener('click', () => {
+    closeMenu();
+    // Optional Pointer Lock for immersive mouse look (falls back smoothly to drag-look if blocked)
+    try { const pl = canvas.requestPointerLock && canvas.requestPointerLock(); if (pl && typeof pl.catch === 'function') pl.catch(() => {}); } catch (_) {}
+  });
+  document.getElementById('btnMenu').addEventListener('click', openMenu);
+  document.getElementById('loreClose').addEventListener('click', closeLore);
+  document.getElementById('btnReset').addEventListener('click', resetSwimmer);
+  document.getElementById('btnAudio').addEventListener('click', toggleAudio);
+  document.getElementById('btnZen').addEventListener('click', toggleZen);
+  document.getElementById('zenRestore').addEventListener('click', toggleZen);
+
+  document.querySelectorAll('.q-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.quality = btn.dataset.q;
+      document.querySelectorAll('.q-btn').forEach(b => b.classList.toggle('active', b === btn));
+      resize();
+    });
+  });
+
+  // Touch on-screen swim buttons
+  document.querySelectorAll('.pad-btn').forEach(btn => {
+    const code = btn.dataset.key;
+    const down = (e) => { e.preventDefault(); state.travel = null; state.keys.add(code); };
+    const up = (e) => { e.preventDefault(); state.keys.delete(code); };
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointerleave', up);
+  });
+
+  // Pointer Lock + Seamless Drag-to-Look Mouse Steering
+  let isDragging = false, lastX = 0, lastY = 0;
+  document.addEventListener('pointerlockchange', () => {
+    canvas.classList.toggle('locked', document.pointerLockElement === canvas);
+  });
+
+  canvas.addEventListener('dblclick', () => {
+    if (state.menuOpen) return;
+    try { const pl = canvas.requestPointerLock && canvas.requestPointerLock(); if (pl && typeof pl.catch === 'function') pl.catch(() => {}); } catch (_) {}
+  });
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.menuOpen) return;
+    isDragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.classList.add('dragging');
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (state.menuOpen) return;
+    if (document.pointerLockElement === canvas) {
+      state.travel = null;
+      state.targetYaw -= e.movementX * 0.0026;
+      state.targetPitch = Math.max(-1.15, Math.min(1.15, state.targetPitch - e.movementY * 0.0024));
+    } else if (isDragging) {
+      state.travel = null;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      state.targetYaw -= dx * 0.0042;
+      state.targetPitch = Math.max(-1.15, Math.min(1.15, state.targetPitch - dy * 0.0036));
+    }
+  });
+  window.addEventListener('pointerup', () => {
+    isDragging = false; canvas.classList.remove('dragging');
+  });
+
+  // Scroll wheel glides swimmer forward/backward along view direction!
+  window.addEventListener('wheel', (e) => {
+    if (state.menuOpen) return;
+    if (lorePanel.contains(e.target) && lorePanel.classList.contains('open')) return;
+    state.travel = null;
+    const fwd = [-Math.sin(state.yaw)*Math.cos(state.pitch), Math.sin(state.pitch), -Math.cos(state.yaw)*Math.cos(state.pitch)];
+    const push = -e.deltaY * 0.022;
+    state.vel[0] += fwd[0] * push;
+    state.vel[1] += fwd[1] * push;
+    state.vel[2] += fwd[2] * push;
+  }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (lorePanel.classList.contains('open')) closeLore();
+      else if (state.menuOpen) closeMenu();
+      else openMenu();
+      return;
+    }
+    if (state.menuOpen) {
+      if (e.key === 'Enter' || e.code === 'Space') closeMenu();
+      return;
+    }
+    if (e.key === 'r' || e.key === 'R') { resetSwimmer(); return; }
+    if (e.key === 'h' || e.key === 'H') { toggleZen(); return; }
+    if (e.key === 'm' || e.key === 'M') { toggleAudio(); return; }
+    if (e.key >= '1' && e.key <= '6') { travelToDistrict(DISTRICTS[parseInt(e.key, 10) - 1], true); return; }
+    if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyC','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(e.code)) {
+      state.travel = null;
+      state.keys.add(e.code);
+    }
+  });
+  window.addEventListener('keyup', (e) => { state.keys.delete(e.code); });
+
+  // Clicking the Radar toggles Pause/Reset or jumps smoothly if needed
+  radarCanvas.addEventListener('click', (e) => {
+    const rect = radarCanvas.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    // Map click to world XZ (-125..125) and glide swimmer there!
+    const wx = Math.max(-105, Math.min(105, nx * 125));
+    const wz = Math.max(-105, Math.min(105, ny * 125));
+    const wy = Math.max(terrainHeight(wx, wz) + 8.5, 9.0);
+    state.travel = {
+      startPos: [...state.pos], endPos: [wx, wy, wz],
+      startYaw: state.targetYaw, endYaw: state.targetYaw,
+      startPitch: state.targetPitch, endPitch: -0.10, t: 0
+    };
+  });
+
+  // Expose QA inspection handle
+  window.__ABYSSAL__ = {
+    diveIn: closeMenu,
+    travelTo: (id, openPanel = true) => {
+      const d = DISTRICTS.find(x => x.id === id);
+      if (d) {
+        closeMenu();
+        state.travel = null;
+        state.pos = [...d.spawnPos];
+        state.yaw = state.targetYaw = d.spawnYaw;
+        state.pitch = state.targetPitch = d.spawnPitch;
+        if (openPanel) openLore(d, false);
+        else closeLore();
+      }
+    },
+    getState: () => ({
+      menuOpen: state.menuOpen,
+      pos: state.pos.map(v => +v.toFixed(2)),
+      yaw: +state.yaw.toFixed(2),
+      pitch: +state.pitch.toFixed(2),
+      district: state.currentDistrictId,
+      loreOpen: lorePanel.classList.contains('open'),
+      audioOn: state.audioOn,
+      zenMode: state.zenMode,
+      quality: state.quality
+    })
+  };
+
+  // =========================================================================
+  // 12. LIVE SONAR RADAR RENDERER
+  // =========================================================================
+  function drawRadar() {
+    const W = radarCanvas.width, H = radarCanvas.height, cx = W*0.5, cy = H*0.5, R = W*0.46;
+    radarCtx.clearRect(0, 0, W, H);
+    // Concentric sonar rings
+    radarCtx.strokeStyle = 'rgba(102, 232, 232, 0.16)';
+    radarCtx.lineWidth = 1.5;
+    [0.33, 0.66, 1.0].forEach(f => {
+      radarCtx.beginPath(); radarCtx.arc(cx, cy, R*f, 0, Math.PI*2); radarCtx.stroke();
+    });
+    // Crosshairs
+    radarCtx.beginPath();
+    radarCtx.moveTo(cx - R, cy); radarCtx.lineTo(cx + R, cy);
+    radarCtx.moveTo(cx, cy - R); radarCtx.lineTo(cx, cy + R);
+    radarCtx.stroke();
+
+    // Plot all 6 districts
+    const scale = R / 118;
+    DISTRICTS.forEach(d => {
+      const dx = cx + d.pos[0] * scale, dz = cy + d.pos[2] * scale;
+      radarCtx.fillStyle = d.color;
+      radarCtx.beginPath(); radarCtx.arc(dx, dz, 4.5, 0, Math.PI*2); radarCtx.fill();
+    });
+
+    // Plot swimmer position & view cone
+    const px = cx + state.pos[0] * scale, pz = cy + state.pos[2] * scale;
+    const lookX = -Math.sin(state.yaw), lookZ = -Math.cos(state.yaw);
+    const ang = Math.atan2(lookZ, lookX);
+    radarCtx.fillStyle = 'rgba(102, 232, 232, 0.24)';
+    radarCtx.beginPath();
+    radarCtx.moveTo(px, pz);
+    radarCtx.arc(px, pz, 26, ang - 0.45, ang + 0.45);
+    radarCtx.closePath();
+    radarCtx.fill();
+
+    radarCtx.fillStyle = '#ffffff';
+    radarCtx.beginPath(); radarCtx.arc(px, pz, 4.2, 0, Math.PI*2); radarCtx.fill();
+  }
+
+  // =========================================================================
+  // 13. MAIN RENDER & SWIM PHYSICS LOOP
+  // =========================================================================
+  function resize() {
+    const maxDpr = state.quality === 'low' ? 0.85 : state.quality === 'med' ? 1.35 : 2.0;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function bindAttr(prog, name, buf, size) {
+    const loc = gl.getAttribLocation(prog, name);
+    if (loc < 0) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+  }
+
+  const depthEl = document.getElementById('depthVal');
+  const distEl = document.getElementById('districtVal');
+  const coordEl = document.getElementById('coordVal');
+  let lastTime = performance.now();
+
+  function render(now) {
+    const dt = Math.min(0.05, (now - lastTime) * 0.001);
+    lastTime = now;
+    state.time += dt;
+
+    // Periodic distant whale calls when audio enabled
+    if (state.audioOn && audioCtx && audioCtx.currentTime > nextWhaleTime) {
+      triggerWhaleCall();
+      nextWhaleTime = audioCtx.currentTime + 11.0 + Math.random() * 10.0;
+    }
+
+    // 1. Update Swimmer Camera & Free-Swim Physics
+    let renderPos = state.pos, renderYaw = state.yaw, renderPitch = state.pitch;
+    if (state.menuOpen) {
+      // Gentle scenic orbit preview behind start menu without overwriting swimmer's real position
+      const a = state.time * 0.08;
+      renderPos = [Math.sin(a) * 26, 15.5 + Math.sin(state.time*0.4)*1.0, 58 + Math.cos(a) * 14];
+      renderYaw = Math.atan2(renderPos[0], renderPos[2] + 22);
+      renderPitch = -0.14;
+    } else if (state.travel) {
+      state.travel.t = Math.min(1, state.travel.t + dt * 0.85);
+      const e = state.travel.t * state.travel.t * (3 - 2 * state.travel.t);
+      state.pos = V3.lerp(state.travel.startPos, state.travel.endPos, e);
+      state.targetYaw = state.travel.startYaw + (state.travel.endYaw - state.travel.startYaw) * e;
+      state.targetPitch = state.travel.startPitch + (state.travel.endPitch - state.travel.startPitch) * e;
+      state.yaw = state.targetYaw; state.pitch = state.targetPitch;
+      if (state.travel.t >= 1) state.travel = null;
+    } else {
+      // Smooth angular damping
+      state.yaw += (state.targetYaw - state.yaw) * Math.min(1, dt * 10.0);
+      state.pitch += (state.targetPitch - state.pitch) * Math.min(1, dt * 10.0);
+
+      // Compute look-aligned swim basis vectors
+      const fwd = [-Math.sin(state.yaw)*Math.cos(state.pitch), Math.sin(state.pitch), -Math.cos(state.yaw)*Math.cos(state.pitch)];
+      const right = [Math.cos(state.yaw), 0, -Math.sin(state.yaw)];
+      const fast = state.keys.has('ShiftLeft') || state.keys.has('ShiftRight');
+      const accel = fast ? 42.0 : 22.0;
+
+      let mx = 0, my = 0, mz = 0;
+      if (state.keys.has('KeyW') || state.keys.has('ArrowUp')) { mx += fwd[0]; my += fwd[1]; mz += fwd[2]; }
+      if (state.keys.has('KeyS') || state.keys.has('ArrowDown')) { mx -= fwd[0]; my -= fwd[1]; mz -= fwd[2]; }
+      if (state.keys.has('KeyD') || state.keys.has('ArrowRight')) { mx += right[0]; mz += right[2]; }
+      if (state.keys.has('KeyA') || state.keys.has('ArrowLeft')) { mx -= right[0]; mz -= right[2]; }
+      if (state.keys.has('Space') || state.keys.has('KeyE')) my += 1.0;
+      if (state.keys.has('KeyC') || state.keys.has('KeyQ')) my -= 1.0;
+
+      const mLen = Math.hypot(mx, my, mz);
+      if (mLen > 0.001) {
+        state.vel[0] += (mx / mLen) * accel * dt;
+        state.vel[1] += (my / mLen) * accel * dt;
+        state.vel[2] += (mz / mLen) * accel * dt;
+      }
+
+      // Smooth underwater water drag
+      const drag = Math.exp(-dt * 3.2);
+      state.vel[0] *= drag; state.vel[1] *= drag; state.vel[2] *= drag;
+      state.pos[0] += state.vel[0] * dt;
+      state.pos[1] += state.vel[1] * dt;
+      state.pos[2] += state.vel[2] * dt;
+
+      // Keep inside 250m explorable ocean basin & smooth seabed collision clearance!
+      state.pos[0] = Math.max(-118, Math.min(118, state.pos[0]));
+      state.pos[2] = Math.max(-118, Math.min(118, state.pos[2]));
+      const floorY = terrainHeight(state.pos[0], state.pos[2]) + 2.0;
+      if (state.pos[1] < floorY) { state.pos[1] = floorY; if (state.vel[1] < 0) state.vel[1] = 0; }
+      if (state.pos[1] > 36.0) { state.pos[1] = 36.0; if (state.vel[1] > 0) state.vel[1] = 0; }
+    }
+
+    if (!state.menuOpen) { renderPos = state.pos; renderYaw = state.yaw; renderPitch = state.pitch; }
+    // Subtle underwater buoyancy bob
+    const eye = [renderPos[0], renderPos[1] + Math.sin(state.time * 1.1) * 0.14, renderPos[2]];
+    const lookDir = [-Math.sin(renderYaw)*Math.cos(renderPitch), Math.sin(renderPitch), -Math.cos(renderYaw)*Math.cos(renderPitch)];
+    const target = V3.add(eye, lookDir);
+
+    // Detect nearest city district for live telemetry & arrival toast
+    let nearest = DISTRICTS[0], bestD = 1e9;
+    DISTRICTS.forEach(d => {
+      const dd = Math.hypot(state.pos[0] - d.pos[0], state.pos[2] - d.pos[2]);
+      if (dd < bestD) { bestD = dd; nearest = d; }
+    });
+    if (!state.menuOpen && nearest.id !== state.currentDistrictId && bestD < 48) {
+      state.currentDistrictId = nearest.id;
+      showDistrictToast(nearest.name);
+    }
+    depthEl.textContent = (44.0 - state.pos[1] * 0.92).toFixed(1) + ' m';
+    distEl.textContent = nearest.short;
+    coordEl.textContent = `${Math.round(state.pos[0])}E, ${Math.round(-state.pos[2])}N`;
+
+    const aspect = canvas.width / Math.max(1, canvas.height);
+    const proj = M4.perspective(56 * Math.PI / 180, aspect, 0.35, 290.0);
+    const view = M4.lookAt(eye, target, [0, 1, 0]);
+    const vp = M4.mul(proj, view);
+    const invVP = invertMat4(vp);
+
+    // 2. Sky Dome
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    gl.useProgram(progSky);
+    bindAttr(progSky, 'aPos', skyQuad, 2);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progSky, 'uInvVP'), false, invVP);
+    gl.uniform3fv(gl.getUniformLocation(progSky, 'uCamPos'), eye);
+    gl.uniform1f(gl.getUniformLocation(progSky, 'uTime'), state.time);
+    gl.uniform3fv(gl.getUniformLocation(progSky, 'uSunDir'), sunDirVec);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    // 3. Expansive Swarna-Dwaraka World Mesh
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+    gl.useProgram(progWorld);
+    bindAttr(progWorld, 'aPos', worldMesh.posBuf, 3);
+    bindAttr(progWorld, 'aNorm', worldMesh.normBuf, 3);
+    bindAttr(progWorld, 'aCol', worldMesh.colBuf, 3);
+    bindAttr(progWorld, 'aMat', worldMesh.matBuf, 2);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progWorld, 'uVP'), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(progWorld, 'uCamPos'), eye);
+    gl.uniform1f(gl.getUniformLocation(progWorld, 'uTime'), state.time);
+    gl.uniform3fv(gl.getUniformLocation(progWorld, 'uSunDir'), sunDirVec);
+    const hl = state.hoveredDistrict || state.selectedDistrict;
+    gl.uniform3fv(gl.getUniformLocation(progWorld, 'uHighlightPos'), hl ? hl.pos : [0,-200,0]);
+    gl.uniform1f(gl.getUniformLocation(progWorld, 'uHighlightStrength'), hl ? 1.0 : 0.0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, worldMesh.idxBuf);
+    gl.drawElements(gl.TRIANGLES, worldMesh.count, worldMesh.useUint32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
+
+    // 4. Kelp Forests, Sea-Lotuses & Corals
+    gl.useProgram(progFlora);
+    bindAttr(progFlora, 'aPos', floraBufs.pos, 3);
+    bindAttr(progFlora, 'aCol', floraBufs.col, 3);
+    bindAttr(progFlora, 'aInfo', floraBufs.info, 2);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progFlora, 'uVP'), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(progFlora, 'uCamPos'), eye);
+    gl.uniform1f(gl.getUniformLocation(progFlora, 'uTime'), state.time);
+    gl.drawArrays(gl.TRIANGLES, 0, floraBufs.count);
+
+    // 5. Schools of Fish
+    gl.useProgram(progFish);
+    bindAttr(progFish, 'aPos', fishBufs.pos, 3);
+    bindAttr(progFish, 'aCenter', fishBufs.center, 3);
+    bindAttr(progFish, 'aParams', fishBufs.params, 4);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progFish, 'uVP'), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(progFish, 'uCamPos'), eye);
+    gl.uniform1f(gl.getUniformLocation(progFish, 'uTime'), state.time);
+    gl.drawArrays(gl.TRIANGLES, 0, fishBufs.count);
+
+    // 6. Giant Gliding Manta Rays
+    gl.useProgram(progManta);
+    bindAttr(progManta, 'aPos', mantaBufs.pos, 3);
+    bindAttr(progManta, 'aCenter', mantaBufs.center, 3);
+    bindAttr(progManta, 'aParams', mantaBufs.params, 4);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progManta, 'uVP'), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(progManta, 'uCamPos'), eye);
+    gl.uniform1f(gl.getUniformLocation(progManta, 'uTime'), state.time);
+    gl.drawArrays(gl.TRIANGLES, 0, mantaBufs.count);
+
+    // 7. Additive Volumetric God Rays
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false);
+    gl.useProgram(progRay);
+    bindAttr(progRay, 'aPos', rayBufs.pos, 3);
+    bindAttr(progRay, 'aUv', rayBufs.uv, 2);
+    bindAttr(progRay, 'aPhase', rayBufs.phase, 1);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progRay, 'uVP'), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(progRay, 'uCamPos'), eye);
+    gl.uniform1f(gl.getUniformLocation(progRay, 'uTime'), state.time);
+    gl.drawArrays(gl.TRIANGLES, 0, rayBufs.count);
+
+    // 8. Bioluminescent Fresnel Jellyfish
+    gl.useProgram(progJelly);
+    bindAttr(progJelly, 'aPos', jellyBufs.pos, 3);
+    bindAttr(progJelly, 'aCenter', jellyBufs.center, 3);
+    bindAttr(progJelly, 'aParams', jellyBufs.params, 3);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progJelly, 'uVP'), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(progJelly, 'uCamPos'), eye);
+    gl.uniform1f(gl.getUniformLocation(progJelly, 'uTime'), state.time);
+    gl.drawArrays(gl.TRIANGLES, 0, jellyBufs.count);
+
+    // 9. Infinite-Volume Marine Snow & Rising Bubbles
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(progPart);
+    bindAttr(progPart, 'aPos', partBufs.pos, 3);
+    bindAttr(progPart, 'aInfo', partBufs.info, 3);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progPart, 'uVP'), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(progPart, 'uCamPos'), eye);
+    gl.uniform1f(gl.getUniformLocation(progPart, 'uTime'), state.time);
+    gl.uniform1f(gl.getUniformLocation(progPart, 'uPixelRatio'), Math.min(window.devicePixelRatio || 1, 2));
+    gl.drawArrays(gl.POINTS, 0, partBufs.count);
+    gl.depthMask(true);
+
+    // 10. Project Landmark Beacons & Draw Sonar Map
+    const cssW = window.innerWidth, cssH = window.innerHeight;
+    beaconEls.forEach(({ el, d }) => {
+      const p = M4.project(d.beaconPos, vp, cssW, cssH);
+      if (p && p.visible && !state.menuOpen) {
+        el.style.display = 'flex';
+        el.style.left = p.x.toFixed(1) + 'px';
+        el.style.top = p.y.toFixed(1) + 'px';
+        const dist = V3.len(V3.sub(eye, d.beaconPos));
+        el.style.opacity = Math.max(0.22, Math.min(1, 1.25 - dist / 150)).toFixed(2);
+      } else {
+        el.style.display = 'none';
+      }
+    });
+    if (!state.menuOpen && !state.zenMode) drawRadar();
+
+    requestAnimationFrame(render);
+  }
+
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
